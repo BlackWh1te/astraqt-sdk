@@ -1,0 +1,2309 @@
+{
+ "version": 1,
+ "about": "Reference behaviour of the series (docs/WORKSPACE.md). Both hosts run it: sdk/python/tests/test_series_vectors.py and Astra Qt (ASTRA_WS_VECTORS). `expect` is a part of the answer, `error` is the error code, `run` is a new start of the bot, `restart` drops the memory of the host and reads the files again, `clock` adds seconds of work, `check` looks at the state.",
+ "cases": [
+  {
+   "name": "ten matches: 6 wins, 3 losses, 1 draw, repeated events, the 11th is refused",
+   "goal": {
+    "type": "matches",
+    "count": 10
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 1
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m1"
+     },
+     "expect": {
+      "number": 1
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m1",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 8
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m1",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 8
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m1",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 8
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 2
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m2"
+     },
+     "expect": {
+      "number": 2
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m2"
+     },
+     "expect": {
+      "number": 2
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m2",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 2,
+       "wins": 2,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 16
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m2",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 2,
+       "wins": 2,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 16
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m2",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 2,
+       "wins": 2,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 16
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m2",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 2,
+       "wins": 2,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 16
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 3
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m3"
+     },
+     "expect": {
+      "number": 3
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m1"
+     },
+     "error": "duplicate"
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m3",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 3,
+       "wins": 2,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 12
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m3",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 3,
+       "wins": 2,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 12
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 4
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m4"
+     },
+     "expect": {
+      "number": 4
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m4",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 4,
+       "wins": 3,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m4",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 4,
+       "wins": 3,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m4",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 4,
+       "wins": 3,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 5
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m5"
+     },
+     "expect": {
+      "number": 5
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m5",
+      "result": "draw",
+      "trophies": 0
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 5,
+       "wins": 3,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m5",
+      "result": "draw",
+      "trophies": 0
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 5,
+       "wins": 3,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m5",
+      "result": "draw",
+      "trophies": 0
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 5,
+       "wins": 3,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m5",
+      "result": "draw",
+      "trophies": 0
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 5,
+       "wins": 3,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m5",
+      "result": "win"
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": true,
+      "progress": {
+       "matches": 5,
+       "wins": 3,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 20
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 6
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m6"
+     },
+     "expect": {
+      "number": 6
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m6",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 6,
+       "wins": 4,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 28
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m6",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 6,
+       "wins": 4,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 28
+      }
+     }
+    },
+    {
+     "restart": true
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 7
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m7"
+     },
+     "expect": {
+      "number": 7
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m7"
+     },
+     "expect": {
+      "number": 7
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m7",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 7,
+       "wins": 4,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 24
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m7",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 7,
+       "wins": 4,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 24
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m7",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 7,
+       "wins": 4,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 24
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 8
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m8"
+     },
+     "expect": {
+      "number": 8
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m8",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 8,
+       "wins": 5,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 32
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m8",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 8,
+       "wins": 5,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 32
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m8",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 8,
+       "wins": 5,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 32
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m8",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 8,
+       "wins": 5,
+       "losses": 2,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 32
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 9
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m9"
+     },
+     "expect": {
+      "number": 9
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m9",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": false,
+      "progress": {
+       "matches": 9,
+       "wins": 5,
+       "losses": 3,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 28
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m9",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 9,
+       "wins": 5,
+       "losses": 3,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 28
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 10
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m10"
+     },
+     "expect": {
+      "number": 10
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m10",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "goal_reached": true,
+      "progress": {
+       "matches": 10,
+       "wins": 6,
+       "losses": 3,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 36
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m10",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 10,
+       "wins": 6,
+       "losses": 3,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 36
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "m10",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "conflict": false,
+      "progress": {
+       "matches": 10,
+       "wins": 6,
+       "losses": 3,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 36
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "goal",
+      "wait": false
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "m11"
+     },
+     "error": "limit_reached"
+    },
+    {
+     "restart": true
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "goal"
+     }
+    },
+    {
+     "check": {
+      "records": 10,
+      "state": "done",
+      "progress": {
+       "matches": 10,
+       "wins": 6,
+       "losses": 3,
+       "draws": 1,
+       "unknown": 0,
+       "trophies": 36
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a cancelled search and a lost connection do not count",
+   "goal": {
+    "type": "matches",
+    "count": 2
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "a1"
+     },
+     "expect": {
+      "number": 1
+     }
+    },
+    {
+     "call": "match.cancel",
+     "params": {
+      "id": "a1",
+      "reason": "search_cancelled"
+     },
+     "expect": {
+      "progress": {
+       "matches": 0,
+       "wins": 0,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.cancel",
+     "params": {
+      "id": "a1",
+      "reason": "search_cancelled"
+     },
+     "expect": {
+      "progress": {
+       "matches": 0,
+       "wins": 0,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 1
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "a2"
+     }
+    },
+    {
+     "call": "match.cancel",
+     "params": {
+      "id": "a2",
+      "reason": "device_lost"
+     },
+     "expect": {
+      "progress": {
+       "matches": 0,
+       "wins": 0,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 1
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "a3"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "a3",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "check": {
+      "records": 3,
+      "state": "active",
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a late result of an aborted match counts once",
+   "goal": {
+    "type": "matches",
+    "count": 3
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "b1"
+     }
+    },
+    {
+     "call": "match.cancel",
+     "params": {
+      "id": "b1",
+      "reason": "device_lost"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "b1",
+      "result": "loss"
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "b1",
+      "result": "loss"
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true,
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.cancel",
+     "params": {
+      "id": "b1",
+      "reason": "left"
+     },
+     "expect": {
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "check": {
+      "records": 1,
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "an unknown result holds the series until the user decides",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "c1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "c1",
+      "result": "unknown"
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": false,
+      "hold": true,
+      "progress": {
+       "matches": 0,
+       "wins": 0,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 1
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "review",
+      "wait": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "c2"
+     },
+     "error": "review"
+    },
+    {
+     "restart": true
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "review",
+      "wait": true
+     }
+    },
+    {
+     "user": "resolve",
+     "id": "c1",
+     "result": "draw"
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 2
+      }
+     }
+    },
+    {
+     "check": {
+      "records": 1,
+      "hold": "",
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 0,
+       "draws": 1,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "the bot itself clears an unknown result",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "d1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "d1",
+      "result": "unknown"
+     },
+     "expect": {
+      "hold": true
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "d1",
+      "result": "unknown"
+     },
+     "expect": {
+      "counted": false,
+      "duplicate": true
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "d1",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true,
+      "duplicate": false,
+      "conflict": false,
+      "hold": false,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a user who discards an unknown match",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "e1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "e1",
+      "result": "unknown"
+     },
+     "expect": {
+      "hold": true
+     }
+    },
+    {
+     "user": "resolve",
+     "id": "e1",
+     "result": "aborted"
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 1
+      }
+     }
+    },
+    {
+     "check": {
+      "records": 1,
+      "progress": {
+       "matches": 0,
+       "wins": 0,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a new match while the last one is open asks for a review",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "f1"
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "f2"
+     },
+     "error": "review"
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "review"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "f1",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "f2"
+     },
+     "expect": {
+      "number": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "an open match of a crashed run",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "g1"
+     }
+    },
+    {
+     "restart": true
+    },
+    {
+     "check": {
+      "open_match": "g1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "g1",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "g2"
+     }
+    },
+    {
+     "restart": true
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 2
+      }
+     }
+    },
+    {
+     "check": {
+      "open_match": null,
+      "records": 2,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "pause after the match",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "h1"
+     }
+    },
+    {
+     "user": "hold",
+     "value": "after_match"
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "h1",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true,
+      "hold": true
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "after_match",
+      "wait": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "h2"
+     },
+     "error": "hold"
+    },
+    {
+     "user": "hold",
+     "value": ""
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "goal by wins, a goal of its own for every hero",
+   "goal": null,
+   "queue": [
+    {
+     "entry": "q-1",
+     "hero": "ember",
+     "mode": "duel",
+     "goal": {
+      "type": "wins",
+      "count": 2
+     }
+    },
+    {
+     "entry": "q-2",
+     "hero": "frost",
+     "mode": "",
+     "goal": {
+      "type": "matches",
+      "count": 1
+     }
+    }
+   ],
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "entry": "q-1",
+       "hero": "ember",
+       "mode": "duel",
+       "number": 1
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "i1",
+      "entry": "q-1",
+      "hero": "ember"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "i1",
+      "result": "win"
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "entry": "q-1"
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "i2",
+      "entry": "q-1",
+      "hero": "ember"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "i2",
+      "result": "loss"
+     },
+     "expect": {
+      "goal_reached": false
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "entry": "q-1"
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "i3",
+      "entry": "q-1",
+      "hero": "ember"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "i3",
+      "result": "win"
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "entry": "q-2",
+       "hero": "frost",
+       "number": 4
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "i4",
+      "entry": "q-2",
+      "hero": "frost"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "i4",
+      "result": "draw"
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "empty",
+      "wait": false
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "i5",
+      "entry": "q-1"
+     },
+     "error": "limit_reached"
+    },
+    {
+     "check": {
+      "records": 4,
+      "state": "done",
+      "progress": {
+       "matches": 4,
+       "wins": 2,
+       "losses": 1,
+       "draws": 1,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "goal by trophies",
+   "goal": {
+    "type": "trophies",
+    "count": 10
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "j1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "j1",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "goal_reached": false,
+      "progress": {
+       "matches": 1,
+       "wins": 1,
+       "losses": 0,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 8
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "j2"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "j2",
+      "result": "loss",
+      "trophies": -4
+     },
+     "expect": {
+      "goal_reached": false,
+      "progress": {
+       "matches": 2,
+       "wins": 1,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 4
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "j3"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "j3",
+      "result": "win",
+      "trophies": 8
+     },
+     "expect": {
+      "goal_reached": true,
+      "progress": {
+       "matches": 3,
+       "wins": 2,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0,
+       "trophies": 12
+      }
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "goal"
+     }
+    }
+   ]
+  },
+  {
+   "name": "goal by time: minutes of work",
+   "goal": {
+    "type": "time",
+    "count": 2
+   },
+   "steps": [
+    {
+     "clock": 60
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "k1"
+     }
+    },
+    {
+     "clock": 90
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "k1",
+      "result": "win"
+     },
+     "expect": {
+      "goal_reached": true
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "goal"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ids and results are checked",
+   "goal": null,
+   "steps": [
+    {
+     "call": "match.result",
+     "params": {
+      "id": "zz",
+      "result": "win"
+     },
+     "error": "unknown_match"
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "bad id!"
+     },
+     "error": "bad_params"
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "l1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "l1",
+      "result": "victory"
+     },
+     "error": "bad_params"
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "l1",
+      "result": "win",
+      "trophies": "many"
+     },
+     "error": "bad_params"
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "l1",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 2
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "l2",
+      "entry": "q-9"
+     },
+     "error": "bad_params"
+    }
+   ]
+  },
+  {
+   "name": "a new series keeps the history, ids stay unique",
+   "goal": {
+    "type": "matches",
+    "count": 1
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "n1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "n1",
+      "result": "win"
+     },
+     "expect": {
+      "goal_reached": true
+     }
+    },
+    {
+     "user": "new_series"
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true,
+      "job": {
+       "number": 1
+      }
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "n1"
+     },
+     "error": "duplicate"
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "n2"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "n2",
+      "result": "loss"
+     },
+     "expect": {
+      "goal_reached": true,
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    },
+    {
+     "check": {
+      "records": 2,
+      "progress": {
+       "matches": 1,
+       "wins": 0,
+       "losses": 1,
+       "draws": 0,
+       "unknown": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a pause pressed while the match is searched: that match is still played",
+   "goal": {
+    "type": "matches",
+    "count": 5
+   },
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "user": "hold",
+     "value": "after_match"
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "p1"
+     },
+     "expect": {
+      "number": 1
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "p1",
+      "result": "win"
+     },
+     "expect": {
+      "counted": true,
+      "hold": true
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "after_match",
+      "wait": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "p2"
+     },
+     "error": "hold"
+    },
+    {
+     "user": "hold",
+     "value": ""
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "p2"
+     },
+     "expect": {
+      "number": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "the time goal passes while the match is searched: that match is still played",
+   "goal": {
+    "type": "time",
+    "count": 1
+   },
+   "steps": [
+    {
+     "clock": 50
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "clock": 20
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "t1"
+     },
+     "expect": {
+      "number": 1
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "t1",
+      "result": "loss"
+     },
+     "expect": {
+      "counted": true,
+      "goal_reached": true
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "goal"
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "t2"
+     },
+     "error": "limit_reached"
+    }
+   ]
+  },
+  {
+   "name": "a finished queue does not wait for the pause to end",
+   "goal": null,
+   "queue": [
+    {
+     "entry": "q-1",
+     "hero": "ember",
+     "mode": "",
+     "goal": {
+      "type": "matches",
+      "count": 1
+     }
+    }
+   ],
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "u1",
+      "entry": "q-1"
+     }
+    },
+    {
+     "user": "hold",
+     "value": "after_match"
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "u1",
+      "result": "win"
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": false,
+      "reason": "empty",
+      "wait": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "the permission of a run that has ended is not good for the next one",
+   "goal": {
+    "type": "matches",
+    "count": 3
+   },
+   "queue": [],
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "user": "hold",
+     "value": "after_match"
+    },
+    {
+     "run": true
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "v1"
+     },
+     "error": "hold"
+    },
+    {
+     "user": "hold",
+     "value": ""
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "v1"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a refused match uses the permission up",
+   "goal": {
+    "type": "matches",
+    "count": 3
+   },
+   "queue": [],
+   "steps": [
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "w1"
+     }
+    },
+    {
+     "call": "match.result",
+     "params": {
+      "id": "w1",
+      "result": "win"
+     }
+    },
+    {
+     "call": "match.next",
+     "expect": {
+      "go": true
+     }
+    },
+    {
+     "user": "hold",
+     "value": "after_match"
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "w1"
+     },
+     "error": "duplicate"
+    },
+    {
+     "call": "match.begin",
+     "params": {
+      "id": "w2"
+     },
+     "error": "hold"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+  "format": "astra-bot",
+  "format_version": 1,
+  "id": "__BOT_ID__",
+  "name": "__BOT_NAME__",
+  "version": "0.1.0",
+  "author": { "name": "__AUTHOR__" },
+  "description": "Что делает бот, одной строкой.",
+  "game": { "title": "Моя игра", "packages": ["__GAME_PACKAGE__"] },
+  "entry": { "python": "main.py" },
+  "sdk": ">=1.0",
+  "permissions": [],
+  "screen": { "base_width": 0, "base_height": 0, "orientation": "any" },
+  "modes": [
+    { "id": "farm", "title": "Фарм", "sub": "Нажимает кнопку, пока не наберёт нужное число раз" }
+  ],
+  "settings": [
+    { "key": "rounds", "type": "int", "label": "Сколько раз нажать", "default": 20, "min": 1, "max": 10000 },
+    { "key": "delay", "type": "float", "label": "Пауза между нажатиями, с", "default": 1.0, "min": 0.1, "max": 60 },
+    { "key": "stop_when_done", "type": "bool", "label": "Остановиться после последнего", "default": true }
+  ],
+  "status_fields": [
+    { "key": "done", "label": "Нажато" },
+    { "key": "misses", "label": "Не нашёл кнопку" }
+  ],
+  "changelog": [
+    { "version": "0.1.0", "ru": ["Первая версия"], "en": ["First version"] }
+  ]
+}

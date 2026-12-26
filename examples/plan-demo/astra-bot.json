@@ -1,0 +1,28 @@
+{
+ "format": "astra-bot",
+ "format_version": 1,
+ "id": "example.plan-demo",
+ "version": "1.0.0",
+ "name": "Plan demo",
+ "author": {"name": "Astra Qt"},
+ "description": "Показывает, как бот узнаёт тариф игрока и берёт пропуск на партию. Телефон не нужен.",
+ "entry": {"python": "main.py"},
+ "sdk": ">=1.2",
+ "limits": {
+  "levels": [{"id": "high", "title": "High"}, {"id": "max", "title": "Max"}],
+  "plans": {
+   "basic": {"hours": 20, "level": "high", "extra_level": "max", "extra_hours": 2},
+   "max": {"hours": null, "level": "max"}
+  }
+ },
+ "settings": [
+  {"key": "level", "type": "choice", "label": "Уровень", "default": "max",
+   "options": [{"value": "high", "label": "High"}, {"value": "max", "label": "Max"}]}
+ ],
+ "status_fields": [{"key": "left", "label": "Осталось"}],
+ "changelog": [
+  {"version": "1.0.0", "date": "2026-12-25",
+   "ru": ["Первая версия: показывает тариф игрока и пропуск на партию"],
+   "en": ["First version: shows the player's plan and the pass for a match"]}
+ ]
+}

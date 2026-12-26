@@ -1,0 +1,14 @@
+.venv/
+.tmp/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+recordings/
+shots/
+.data/
+*.astrabot
+*.pem
+.env

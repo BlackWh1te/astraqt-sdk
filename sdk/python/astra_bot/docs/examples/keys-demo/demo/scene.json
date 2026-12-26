@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "start": "menu",
+  "screens": {
+    "menu": {
+      "color": "#101c3a",
+      "draw": [
+        { "kind": "rect", "rect": [600, 650, 400, 140], "color": "#3f6bf2", "radius": 14 },
+        { "kind": "text", "rect": [600, 650, 400, 140], "text": "ENTER", "size": 56, "color": "#ffffff" }
+      ],
+      "zones": [ { "rect": [600, 650, 400, 140], "goto": "field" } ]
+    },
+    "field": {
+      "color": "#1c4a2e",
+      "draw": [ { "kind": "text", "rect": [400, 200, 800, 120], "text": "RUN AND LOOK AROUND", "size": 48, "color": "#b7e4c7" } ],
+      "sticks": [ { "id": "run", "at": [300, 640], "r": 150 }, { "id": "look", "at": [1300, 640], "r": 150 } ],
+      "after": { "ms": 900, "goto": "done", "held": ["run", "look"] }
+    },
+    "done": {
+      "color": "#0e3340",
+      "draw": [ { "kind": "text", "rect": [400, 380, 800, 140], "text": "WELL DONE", "size": 60, "color": "#9ad9e6" } ],
+      "after": { "ms": 700, "goto": "menu" }
+    }
+  }
+}

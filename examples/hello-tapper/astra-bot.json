@@ -1,0 +1,22 @@
+{
+  "format": "astra-bot",
+  "format_version": 1,
+  "id": "astra.hello-tapper",
+  "name": "Hello Tapper",
+  "version": "1.0.0",
+  "author": { "name": "Astra" },
+  "description": "Самый простой бот: нажимает в точку экрана с заданной паузой.",
+  "entry": { "python": "main.py" },
+  "settings": [
+    { "key": "x", "type": "float", "label": "X (доля ширины)", "default": 0.5, "min": 0, "max": 1 },
+    { "key": "y", "type": "float", "label": "Y (доля высоты)", "default": 0.5, "min": 0, "max": 1 },
+    { "key": "every", "type": "float", "label": "Каждые, с", "default": 2.0, "min": 0.2, "max": 600 },
+    { "key": "times", "type": "int", "label": "Сколько раз (0 — без конца)", "default": 5, "min": 0, "max": 100000 }
+  ],
+  "status_fields": [ { "key": "taps", "label": "Нажатий" } ],
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-25",
+      "ru": ["Первая версия: нажимает в одну точку экрана с заданной паузой"],
+      "en": ["First version: taps one point of the screen with the pause you set"] }
+  ]
+}

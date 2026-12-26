@@ -1,0 +1,427 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://astraqt.tech/schemas/astra-bot.schema.json",
+ "title": "astra-bot.json — манифест бота Astra",
+ "description": "Манифест бота Astra Bot Engine (SDK 1.3.0): docs/dev/02-manifest.md и docs/WORKSPACE.md. Схема — подсказка редактору; последнее слово за astra-bot check.",
+ "type": "object",
+ "required": ["format", "format_version", "id", "name", "version", "author", "entry"],
+ "additionalProperties": false,
+ "properties": {
+  "format": {"const": "astra-bot", "description": "Всегда \"astra-bot\"."},
+  "format_version": {"const": 1, "description": "Версия формата манифеста. Сейчас 1."},
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$",
+   "description": "Постоянный id бота: 3–64 символа, латиница в нижнем регистре, цифры, точка, дефис и _ (например, \"nick.coin-farm\")."
+  },
+  "name": {"type": "string", "minLength": 1, "maxLength": 60, "description": "Название бота для карточки."},
+  "version": {
+   "type": "string",
+   "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$",
+   "description": "Версия бота в формате 1.0.0."
+  },
+  "author": {
+   "description": "Автор: строка или объект с именем и способом связи.",
+   "oneOf": [
+    {"type": "string", "minLength": 1, "maxLength": 60},
+    {
+     "type": "object",
+     "required": ["name"],
+     "additionalProperties": false,
+     "properties": {
+      "name": {"type": "string", "minLength": 1, "maxLength": 60},
+      "contact": {"type": "string", "maxLength": 120, "description": "Почта, Telegram или сайт — куда писать по поводу бота."}
+     }
+    }
+   ]
+  },
+  "description": {"type": "string", "maxLength": 500, "description": "Что делает бот: одна-две фразы для игрока."},
+  "changelog": {
+   "type": "array",
+   "description": "Что изменилось в каждой версии бота, новая версия первой. Запись для текущей версии нужна для каталога: её игрок видит перед обновлением (docs/dev/06-publishing.md).",
+   "maxItems": 100,
+   "items": {"$ref": "#/$defs/change"}
+  },
+  "homepage": {"type": "string", "description": "Страница бота или репозиторий."},
+  "sdk": {"type": "string", "description": "Нужная версия SDK, например \">=1.3\"."},
+  "min_host": {
+   "type": "string",
+   "pattern": "^\\d+\\.\\d+\\.\\d+$",
+   "description": "Самая старая Astra Qt, которая запустит бота, например \"1.5.0\". Рабочее место и больше 40 настроек требуют 1.5.0."
+  },
+  "layout": {"$ref": "#/$defs/path", "description": "Раскладка кнопок для self.keys и self.mouse: профиль управления Astra Qt внутри папки бота. Нужно разрешение app.profile."},
+  "icon": {"$ref": "#/$defs/image", "description": "Значок бота: PNG, JPEG или WebP внутри папки бота, до 10 МБ, сторона 16…8192 точек. Нет файла — предупреждение и заглушка."},
+  "cover": {"$ref": "#/$defs/image", "description": "Обложка карточки бота по тем же правилам, что и значок."},
+  "game": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Игра, для которой сделан бот.",
+   "properties": {
+    "title": {"type": "string", "maxLength": 60, "description": "Название игры."},
+    "packages": {
+     "description": "Пакеты Android этой игры: только их боту разрешено запускать и останавливать.",
+     "oneOf": [
+      {"$ref": "#/$defs/package"},
+      {"type": "array", "items": {"$ref": "#/$defs/package"}}
+     ]
+    },
+    "require_foreground": {
+     "type": "boolean",
+     "description": "Отклонять ввод, пока на экране не игра бота. По умолчанию true, если заданы packages."
+    }
+   }
+  },
+  "entry": {
+   "type": "object",
+   "description": "Точка входа: файл .py или собранный .exe внутри папки бота.",
+   "minProperties": 1,
+   "maxProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "python": {"type": "string", "pattern": "^(?!/)(?!.*\\.\\.).*\\.py$"},
+    "exe": {"type": "string", "pattern": "^(?!/)(?!.*\\.\\.).*\\.(exe|EXE)$"}
+   }
+  },
+  "permissions": {
+   "type": "array",
+   "description": "Разрешения бота. Пользователь подтверждает их перед первым запуском.",
+   "items": {
+    "enum": ["adb", "files", "bridge", "network", "app.profile", "app.macros", "app.record", "app.ai", "app.ui"]
+   },
+   "uniqueItems": true
+  },
+  "settings": {
+   "type": "array",
+   "description": "Форма настроек бота: до 120 штук (Astra Qt до 1.5.0 принимает 40).",
+   "maxItems": 120,
+   "items": {"$ref": "#/$defs/setting"}
+  },
+  "modes": {
+   "type": "array",
+   "description": "Режимы запуска: пользователь выбирает один, бот читает его в self.mode.",
+   "items": {"$ref": "#/$defs/mode"}
+  },
+  "status_fields": {
+   "type": "array",
+   "description": "Подписи к числам, которые бот шлёт в self.status(...).",
+   "items": {"$ref": "#/$defs/statusField"}
+  },
+  "screen": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Экран, под который написаны координаты и шаблоны.",
+   "properties": {
+    "base_width": {"type": "integer", "minimum": 0, "maximum": 10000, "description": "Ширина снимка, на котором вырезаны шаблоны."},
+    "base_height": {"type": "integer", "minimum": 0, "maximum": 10000, "description": "Высота того же снимка."},
+    "orientation": {"enum": ["landscape", "portrait", "any"], "description": "Ориентация игры."},
+    "max_fps": {"type": "integer", "minimum": 1, "maximum": 30, "default": 4, "description": "Сколько кадров в секунду бот просит у потока телефона."}
+   }
+  },
+  "limits": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Часы по тарифам игрока (docs/dev/10-plan-and-hours.md).",
+   "properties": {
+    "unit": {"enum": ["match", "time"], "description": "«match» — часы идут во время партии, «time» — всё время работы."},
+    "levels": {
+     "type": "array",
+     "description": "Уровни от слабого к сильному.",
+     "items": {
+      "type": "object",
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "properties": {
+       "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,19}$"},
+       "title": {"type": "string", "minLength": 1, "maxLength": 20}
+      }
+     }
+    },
+    "plans": {
+     "type": "object",
+     "description": "Тарифы игрока: basic, plus, pro, max.",
+     "additionalProperties": false,
+     "propertyNames": {"enum": ["basic", "plus", "pro", "max"]},
+     "patternProperties": {
+      "^(basic|plus|pro|max)$": {
+       "type": "object",
+       "required": ["hours"],
+       "additionalProperties": false,
+       "properties": {
+        "hours": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 168, "description": "Часов в неделю; null — без предела."},
+        "level": {"type": "string", "description": "Уровень для обычных часов."},
+        "extra_level": {"type": "string", "description": "Уровень выше со своими часами."},
+        "extra_hours": {"type": "number", "exclusiveMinimum": 0, "maximum": 168}
+       }
+      }
+     }
+    }
+   }
+  },
+  "i18n": {
+   "type": "object",
+   "description": "Переводы подписей манифеста и имён элементов коллекций: «строка манифеста → перевод». Нет перевода на язык приложения — показывается английский.",
+   "additionalProperties": false,
+   "propertyNames": {"enum": ["en", "de", "es", "pt_BR"]},
+   "patternProperties": {
+    "^(en|de|es|pt_BR)$": {"type": "object", "additionalProperties": {"type": "string"}}
+   }
+  },
+  "workspace": {"$ref": "#/$defs/workspace"}
+ },
+ "$defs": {
+  "path": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "^(?![A-Za-z]:)(?!/)(?!\\\\)(?!.*\\.\\.).+$",
+   "description": "Путь внутри папки бота: без «..», без диска и без ведущего слэша."
+  },
+  "image": {
+   "allOf": [{"$ref": "#/$defs/path"}],
+   "pattern": "(?i)\\.(png|jpg|jpeg|webp)$",
+   "description": "Картинка PNG, JPEG или WebP внутри папки бота."
+  },
+  "package": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$",
+   "description": "Пакет Android, например com.example.game."
+  },
+  "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$", "description": "Ключ: латиница в нижнем регистре, цифры и _, до 40 символов."},
+  "goalType": {"enum": ["matches", "wins", "trophies", "time"]},
+  "changeLines": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 20,
+   "items": {"type": "string", "minLength": 1, "maxLength": 300},
+   "description": "Что изменилось: по строке на изменение, до 20 строк."
+  },
+  "change": {
+   "type": "object",
+   "required": ["version"],
+   "additionalProperties": false,
+   "description": "Одна версия бота: номер, дата и строки «что изменилось» по языкам. Нужен текст хотя бы на русском или английском.",
+   "anyOf": [{"required": ["ru"]}, {"required": ["en"]}],
+   "properties": {
+    "version": {
+     "type": "string",
+     "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$",
+     "description": "Версия бота, к которой относится запись."
+    },
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "День этой версии, например \"2026-12-26\"."},
+    "ru": {"$ref": "#/$defs/changeLines", "description": "Что изменилось по-русски."},
+    "en": {"$ref": "#/$defs/changeLines", "description": "То же по-английски."},
+    "de": {"$ref": "#/$defs/changeLines"},
+    "es": {"$ref": "#/$defs/changeLines"},
+    "pt_BR": {"$ref": "#/$defs/changeLines"}
+   }
+  },
+  "setting": {
+   "type": "object",
+   "required": ["key", "type", "default"],
+   "additionalProperties": false,
+   "description": "Одна настройка формы. Astra Qt рисует её сама, бот читает значение в self.settings.",
+   "properties": {
+    "key": {"$ref": "#/$defs/key", "description": "Ключ настройки: по нему бот её читает."},
+    "type": {"enum": ["bool", "int", "float", "choice", "text"], "description": "Тип настройки."},
+    "label": {"type": "string", "maxLength": 60, "description": "Подпись в форме."},
+    "help": {"type": "string", "maxLength": 300, "description": "Подсказка под полем."},
+    "default": {"description": "Значение по умолчанию; обязано подходить к типу."},
+    "min": {"type": "number", "description": "Нижняя граница числа."},
+    "max": {"type": "number", "description": "Верхняя граница числа."},
+    "step": {"type": "number", "exclusiveMinimum": 0, "description": "Шаг числа."},
+    "unit": {"type": "string", "maxLength": 10, "description": "Единица после числа: «с», «%»."},
+    "group": {"type": "string", "maxLength": 40, "description": "Заголовок группы в форме."},
+    "max_length": {"type": "integer", "minimum": 1, "maximum": 2000, "description": "Длина текста (тип text)."},
+    "secret": {"type": "boolean", "description": "Только у text: значение скрыто, хранится зашифрованным, не попадает в журнал."},
+    "restart": {"type": "boolean", "description": "Новое значение действует после перезапуска бота."},
+    "scopes": {
+     "type": "array",
+     "items": {"enum": ["hero", "device"]},
+     "uniqueItems": true,
+     "description": "Настройку можно задать отдельно для героя и (или) устройства. Действующее значение: общее ← устройства ← героя."
+    },
+    "depends_on": {
+     "type": "object",
+     "minProperties": 1,
+     "description": "{\"ключ\": значение} или {\"ключ\": [значения]}: настройка доступна, когда условие выполнено. Ключ — другая настройка этого манифеста.",
+     "additionalProperties": true
+    },
+    "options": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "description": "Варианты выбора (тип choice).",
+     "items": {
+      "oneOf": [
+       {"type": ["string", "number"]},
+       {
+        "type": "object",
+        "required": ["value"],
+        "additionalProperties": false,
+        "properties": {
+         "value": {"type": ["string", "number", "boolean"]},
+         "label": {"type": "string", "maxLength": 60},
+         "image": {"$ref": "#/$defs/image", "description": "Картинка варианта: выбор превращается в плитки."}
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "mode": {
+   "type": "object",
+   "required": ["id"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/key"},
+    "title": {"type": "string", "maxLength": 60},
+    "sub": {"type": "string", "maxLength": 200, "description": "Пояснение под названием режима."},
+    "image": {"$ref": "#/$defs/image", "description": "Картинка режима (слот mode.<id>)."}
+   }
+  },
+  "statusField": {
+   "type": "object",
+   "required": ["key"],
+   "additionalProperties": false,
+   "properties": {
+    "key": {"type": "string", "minLength": 1, "description": "Имя поля из self.status(...)."},
+    "label": {"type": "string", "maxLength": 40},
+    "unit": {"type": "string", "maxLength": 10}
+   }
+  },
+  "workspace": {
+   "type": "object",
+   "required": ["version"],
+   "additionalProperties": false,
+   "description": "Рабочее место бота версии 1: герои, очередь матчей, цели, картинки и действия (docs/WORKSPACE.md).",
+   "properties": {
+    "version": {"const": 1, "description": "Версия схемы рабочего места. Больше — хост бота не запустит."},
+    "collections": {
+     "type": "array",
+     "maxItems": 4,
+     "description": "Коллекции бота: герои, карты, задания.",
+     "items": {"$ref": "#/$defs/collection"}
+    },
+    "images": {
+     "type": "array",
+     "maxItems": 200,
+     "description": "Дополнительные картинки: значки режимов, портреты, плашки.",
+     "items": {"$ref": "#/$defs/imageSlot"}
+    },
+    "profiles": {
+     "type": "array",
+     "maxItems": 32,
+     "description": "Профили поведения. Приложение передаёт боту только id, код профиля лежит в боте.",
+     "items": {"$ref": "#/$defs/profile"}
+    },
+    "series": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "Включает вкладку «Очередь»: очередь матчей, цели и история.",
+     "properties": {
+      "collection": {"$ref": "#/$defs/key", "description": "Коллекция, элементы которой ставят в очередь (можно без неё)."},
+      "goals": {
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+       "items": {"$ref": "#/$defs/goalType"},
+       "description": "Разрешённые цели серии: matches (завершённые матчи), wins, trophies, time (минуты работы)."
+      }
+     }
+    },
+    "actions": {
+     "type": "array",
+     "maxItems": 16,
+     "description": "Кнопки рабочего места: бот отвечает на них из on_action.",
+     "items": {"$ref": "#/$defs/action"}
+    },
+    "demo": {"$ref": "#/$defs/path", "description": "Сценарий демо-экрана (docs/WORKSPACE.md, раздел 9)."}
+   }
+  },
+  "collection": {
+   "type": "object",
+   "required": ["id", "source"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/key", "description": "Имя коллекции: self.collections[\"heroes\"]."},
+    "title": {"type": "string", "maxLength": 40, "description": "Заголовок вкладки."},
+    "singular": {"type": "string", "maxLength": 40, "description": "Один элемент: «герой», «карта»."},
+    "source": {"$ref": "#/$defs/path", "description": "JSON внутри папки бота: {\"version\": 1, \"items\": [...]}, до 2000 элементов и 4 МБ. Нет файла — ошибка манифеста."},
+    "fields": {
+     "type": "array",
+     "maxItems": 24,
+     "description": "Колонки элемента.",
+     "items": {"$ref": "#/$defs/field"}
+    }
+   }
+  },
+  "field": {
+   "type": "object",
+   "required": ["key"],
+   "additionalProperties": false,
+   "properties": {
+    "key": {"$ref": "#/$defs/key"},
+    "label": {"type": "string", "maxLength": 40},
+    "type": {"enum": ["int", "float", "percent", "text", "choice", "bool"], "default": "text"},
+    "role": {"enum": ["level", "trophies"], "description": "Особая роль колонки: уровень или трофеи."},
+    "unit": {"type": "string", "maxLength": 10},
+    "filter": {"type": "boolean", "description": "Добавить фильтр по этой колонке (у choice и bool)."},
+    "options": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "description": "Варианты колонки типа choice.",
+     "items": {
+      "oneOf": [
+       {"type": ["string", "number"]},
+       {
+        "type": "object",
+        "required": ["value"],
+        "additionalProperties": false,
+        "properties": {
+         "value": {"type": ["string", "number", "boolean"]},
+         "label": {"type": "string", "maxLength": 60},
+         "image": {"$ref": "#/$defs/image"}
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "imageSlot": {
+   "type": "object",
+   "required": ["id", "file"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "description": "Слот картинки, например mode.duel или heroes.ember."},
+    "title": {"type": "string", "maxLength": 40},
+    "kind": {"enum": ["icon", "cover", "portrait", "badge"], "default": "badge"},
+    "file": {"$ref": "#/$defs/image"}
+   }
+  },
+  "profile": {
+   "type": "object",
+   "required": ["id"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/key", "description": "id профиля: бот регистрирует для него поведение в profiles класса."},
+    "title": {"type": "string", "maxLength": 40},
+    "sub": {"type": "string", "maxLength": 200},
+    "image": {"$ref": "#/$defs/image"}
+   }
+  },
+  "action": {
+   "type": "object",
+   "required": ["id"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/key"},
+    "title": {"type": "string", "maxLength": 40},
+    "tab": {"enum": ["overview", "heroes", "queue", "history"], "default": "overview", "description": "Вкладка, на которой стоит кнопка."},
+    "items": {"type": "boolean", "description": "Действие получает id выбранных элементов коллекции."},
+    "confirm": {"type": "boolean", "description": "Спросить подтверждение перед запуском."}
+   }
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "format": "astra-bot",
+  "format_version": 1,
+  "id": "astra.panel-demo",
+  "name": "Панель-пример",
+  "version": "1.0.0",
+  "author": { "name": "Astra" },
+  "description": "Показывает свою панель в окне Astra Qt: переключатель, ползунок, кнопка и журнал. Ничего не нажимает.",
+  "entry": { "python": "main.py" },
+  "permissions": ["app.ui"],
+  "status_fields": [ { "key": "steps", "label": "Шагов" } ],
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-25",
+      "ru": ["Первая версия: своя панель в окне Astra Qt"],
+      "en": ["First version: a panel of its own in the Astra Qt window"] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "switchKey": "Key_QuoteLeft",
+  "mouseMoveMap": { "startPos": { "x": 0.8125, "y": 0.711 }, "speedRatioX": 4.0, "speedRatioY": 4.0 },
+  "keyMapNodes": [
+    { "comment": "Бег", "type": "KMT_STEER_WHEEL", "centerPos": { "x": 0.1875, "y": 0.711 },
+      "leftOffset": 0.05, "rightOffset": 0.05, "upOffset": 0.09, "downOffset": 0.09,
+      "leftKey": "Key_A", "rightKey": "Key_D", "upKey": "Key_W", "downKey": "Key_S" },
+    { "comment": "Играть", "type": "KMT_CLICK", "key": "Key_Return", "pos": { "x": 0.5, "y": 0.8 }, "switchMap": false },
+    { "comment": "Прыжок", "type": "KMT_CLICK", "key": "Key_Space", "pos": { "x": 0.93, "y": 0.4 }, "switchMap": false }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "ember",
+      "name": "Эмбер",
+      "values": {
+        "class": "mage"
+      }
+    },
+    {
+      "id": "frost",
+      "name": "Фрост",
+      "values": {
+        "class": "mage"
+      }
+    },
+    {
+      "id": "boulder",
+      "name": "Валун",
+      "values": {
+        "class": "tank"
+      }
+    },
+    {
+      "id": "volt",
+      "name": "Вольт",
+      "values": {
+        "class": "ranger"
+      }
+    },
+    {
+      "id": "thistle",
+      "name": "Чертополох",
+      "values": {
+        "class": "ranger"
+      }
+    },
+    {
+      "id": "gale",
+      "name": "Гейл",
+      "values": {
+        "class": "scout"
+      }
+    },
+    {
+      "id": "onyx",
+      "name": "Оникс",
+      "values": {
+        "class": "tank"
+      }
+    },
+    {
+      "id": "coral",
+      "name": "Коралл",
+      "values": {
+        "class": "healer"
+      }
+    },
+    {
+      "id": "pixel",
+      "name": "Пиксель",
+      "values": {
+        "class": "scout"
+      }
+    },
+    {
+      "id": "nimbus",
+      "name": "Нимбус",
+      "values": {
+        "class": "healer"
+      }
+    },
+    {
+      "id": "sable",
+      "name": "Соболь",
+      "values": {
+        "class": "scout"
+      }
+    },
+    {
+      "id": "marigold",
+      "name": "Бархатец",
+      "values": {
+        "class": "tank"
+      }
+    }
+  ]
+}

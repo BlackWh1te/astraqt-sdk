@@ -1,0 +1,34 @@
+{
+  "format": "astra-bot",
+  "format_version": 1,
+  "id": "astra.button-clicker",
+  "name": "Button Clicker",
+  "version": "1.0.0",
+  "author": { "name": "Astra" },
+  "description": "Пример со зрением: ищет кнопки по шаблонам, нажимает, ведёт счёт и рисует превью.",
+  "game": { "title": "Любая игра", "packages": ["com.example.game"], "require_foreground": false },
+  "entry": { "python": "main.py" },
+  "screen": { "base_width": 1600, "base_height": 900, "orientation": "landscape" },
+  "modes": [
+    { "id": "collect", "title": "Сбор", "sub": "Нажимает «Забрать», закрывает окна" },
+    { "id": "watch", "title": "Наблюдение", "sub": "Только показывает найденное, ничего не нажимает" }
+  ],
+  "settings": [
+    { "key": "threshold", "type": "float", "label": "Точность поиска", "default": 0.85, "min": 0.6, "max": 0.99,
+      "help": "Меньше — находит чаще, но может ошибаться" },
+    { "key": "close_popups", "type": "bool", "label": "Закрывать всплывающие окна", "default": true },
+    { "key": "speed", "type": "choice", "label": "Скорость", "default": "normal",
+      "options": [ { "value": "slow", "label": "Спокойно" }, { "value": "normal", "label": "Обычно" },
+                   { "value": "fast", "label": "Быстро" } ] }
+  ],
+  "status_fields": [
+    { "key": "collected", "label": "Забрано" },
+    { "key": "closed", "label": "Закрыто окон" },
+    { "key": "idle", "label": "Пустых кадров" }
+  ],
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-25",
+      "ru": ["Первая версия: ищет кнопки по шаблонам и нажимает их", "Режим «Наблюдение»: ничего не нажимает"],
+      "en": ["First version: finds buttons by templates and taps them", "Watch mode: taps nothing"] }
+  ]
+}

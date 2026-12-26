@@ -1,0 +1,297 @@
+{
+  "format": "astra-bot",
+  "format_version": 1,
+  "id": "astra.workspace-demo",
+  "name": "Spark Arena Demo",
+  "version": "1.0.0",
+  "author": {
+    "name": "Astra"
+  },
+  "description": "Пример бота с рабочим местом: вымышленная игра на демо-экране, телефон не нужен.",
+  "min_host": "1.5.0",
+  "sdk": ">=1.3",
+  "game": {
+    "title": "Spark Arena",
+    "packages": [
+      "com.astra.demo.sparks"
+    ],
+    "require_foreground": true
+  },
+  "entry": {
+    "python": "main.py"
+  },
+  "permissions": [],
+  "screen": {
+    "base_width": 1600,
+    "base_height": 900,
+    "orientation": "landscape",
+    "max_fps": 15
+  },
+  "modes": [
+    {
+      "id": "duel",
+      "title": "Дуэль",
+      "sub": "Один на один"
+    },
+    {
+      "id": "harvest",
+      "title": "Сбор искр"
+    },
+    {
+      "id": "siege",
+      "title": "Осада"
+    }
+  ],
+  "settings": [
+    {
+      "key": "range",
+      "type": "int",
+      "label": "Размах движения",
+      "help": "Насколько далеко бот отводит палец от центра стика",
+      "group": "Бой",
+      "unit": "%",
+      "step": 5,
+      "default": 60,
+      "min": 20,
+      "max": 100,
+      "scopes": [
+        "hero"
+      ]
+    },
+    {
+      "key": "smart",
+      "type": "bool",
+      "label": "Умная атака",
+      "group": "Бой",
+      "default": true
+    },
+    {
+      "key": "style",
+      "type": "choice",
+      "label": "Стиль атаки",
+      "group": "Бой",
+      "default": "hold",
+      "depends_on": {
+        "smart": true
+      },
+      "scopes": [
+        "hero"
+      ],
+      "options": [
+        {
+          "value": "tap",
+          "label": "Короткие касания"
+        },
+        {
+          "value": "hold",
+          "label": "Удержание"
+        }
+      ]
+    },
+    {
+      "key": "pause",
+      "type": "float",
+      "label": "Пауза между матчами",
+      "group": "Скорость и паузы",
+      "unit": "с",
+      "step": 0.1,
+      "default": 0.2,
+      "min": 0,
+      "max": 30,
+      "scopes": [
+        "device"
+      ]
+    },
+    {
+      "key": "rate",
+      "type": "int",
+      "label": "Частота движений",
+      "help": "Действует после перезапуска",
+      "group": "Скорость и паузы",
+      "default": 25,
+      "min": 5,
+      "max": 50,
+      "restart": true
+    },
+    {
+      "key": "repeats",
+      "type": "int",
+      "label": "Повторов отчёта",
+      "help": "Сколько раз бот ещё раз пришлёт тот же результат: счёт меняться не должен",
+      "group": "Дополнительно",
+      "default": 2,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "key": "key",
+      "type": "text",
+      "label": "Ключ для проверки",
+      "help": "Пример скрытого значения: в журнал и экспорт не попадает",
+      "group": "Дополнительно",
+      "default": "",
+      "max_length": 60,
+      "secret": true
+    }
+  ],
+  "status_fields": [
+    {
+      "key": "games",
+      "label": "Матчей"
+    },
+    {
+      "key": "touches",
+      "label": "Касаний"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-25",
+      "ru": [
+        "Первая версия: герои, очередь матчей и профили поведения на демо-экране"
+      ],
+      "en": [
+        "First version: heroes, the match queue and behaviour profiles on the demo screen"
+      ]
+    }
+  ],
+  "workspace": {
+    "version": 1,
+    "collections": [
+      {
+        "id": "heroes",
+        "title": "Герои",
+        "singular": "герой",
+        "source": "data/heroes.json",
+        "fields": [
+          {
+            "key": "level",
+            "label": "Уровень",
+            "type": "int",
+            "role": "level"
+          },
+          {
+            "key": "trophies",
+            "label": "Трофеи",
+            "type": "int",
+            "role": "trophies"
+          },
+          {
+            "key": "class",
+            "label": "Класс",
+            "type": "choice",
+            "filter": true,
+            "options": [
+              {
+                "value": "tank",
+                "label": "Защитник"
+              },
+              {
+                "value": "mage",
+                "label": "Маг"
+              },
+              {
+                "value": "ranger",
+                "label": "Стрелок"
+              },
+              {
+                "value": "scout",
+                "label": "Разведчик"
+              },
+              {
+                "value": "healer",
+                "label": "Лекарь"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "profiles": [
+      {
+        "id": "calm",
+        "title": "Спокойный",
+        "sub": "Малые движения, держит середину"
+      },
+      {
+        "id": "bold",
+        "title": "Смелый",
+        "sub": "Широкие движения"
+      }
+    ],
+    "series": {
+      "collection": "heroes",
+      "goals": [
+        "matches",
+        "wins",
+        "trophies",
+        "time"
+      ]
+    },
+    "actions": [
+      {
+        "id": "scan_heroes",
+        "title": "Прочитать героев с экрана",
+        "tab": "heroes"
+      }
+    ],
+    "demo": "demo/scene.json"
+  },
+  "i18n": {
+    "en": {
+      "Арена искр (пример)": "Spark Arena (sample)",
+      "Пример бота с рабочим местом: вымышленная игра на демо-экране, телефон не нужен.": "Sample bot with a workspace: an invented game on the demo screen, no phone needed.",
+      "Герои": "Heroes",
+      "герой": "hero",
+      "Уровень": "Level",
+      "Трофеи": "Trophies",
+      "Класс": "Class",
+      "Защитник": "Tank",
+      "Маг": "Mage",
+      "Стрелок": "Ranger",
+      "Разведчик": "Scout",
+      "Лекарь": "Healer",
+      "Дуэль": "Duel",
+      "Один на один": "One on one",
+      "Сбор искр": "Harvest",
+      "Осада": "Siege",
+      "Спокойный": "Calm",
+      "Малые движения, держит середину": "Small moves, keeps to the middle",
+      "Смелый": "Bold",
+      "Широкие движения": "Wide moves",
+      "Прочитать героев с экрана": "Read heroes from the screen",
+      "Бой": "Battle",
+      "Скорость и паузы": "Speed and pauses",
+      "Дополнительно": "More",
+      "Размах движения": "Movement range",
+      "Насколько далеко бот отводит палец от центра стика": "How far the bot takes the finger from the centre of the stick",
+      "Умная атака": "Smart attack",
+      "Стиль атаки": "Attack style",
+      "Короткие касания": "Short touches",
+      "Удержание": "Hold",
+      "Пауза между матчами": "Pause between matches",
+      "с": "s",
+      "Повторов отчёта": "Repeated reports",
+      "Сколько раз бот ещё раз пришлёт тот же результат: счёт меняться не должен": "How many times the bot sends the same result again: the count must not change",
+      "Частота движений": "Moves per second",
+      "Действует после перезапуска": "Works after a restart",
+      "Ключ для проверки": "Test key",
+      "Пример скрытого значения: в журнал и экспорт не попадает": "Sample of a hidden value: never in the journal or an export",
+      "Матчей": "Matches",
+      "Касаний": "Touches",
+      "Эмбер": "Ember",
+      "Фрост": "Frost",
+      "Валун": "Boulder",
+      "Вольт": "Volt",
+      "Чертополох": "Thistle",
+      "Гейл": "Gale",
+      "Оникс": "Onyx",
+      "Коралл": "Coral",
+      "Пиксель": "Pixel",
+      "Нимбус": "Nimbus",
+      "Соболь": "Sable",
+      "Бархатец": "Marigold"
+    }
+  }
+}

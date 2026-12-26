@@ -1,0 +1,26 @@
+{
+  "format": "astra-bot",
+  "format_version": 1,
+  "id": "astra.keys-demo",
+  "name": "Keys Demo",
+  "version": "1.0.0",
+  "author": { "name": "Astra" },
+  "description": "Пример: бот играет клавишами и мышью по своей раскладке. Вымышленная игра на демо-экране, телефон не нужен.",
+  "min_host": "1.5.0",
+  "sdk": ">=1.3",
+  "game": { "title": "Spark Field", "packages": ["com.astra.demo.field"], "require_foreground": true },
+  "entry": { "python": "main.py" },
+  "permissions": ["app.profile"],
+  "layout": "layout.json",
+  "screen": { "base_width": 1600, "base_height": 900, "orientation": "landscape", "max_fps": 10 },
+  "settings": [
+    { "key": "rounds", "type": "int", "label": "Сколько кругов", "default": 3, "min": 1, "max": 100 },
+    { "key": "turn", "type": "int", "label": "Поворот камеры", "help": "На сколько единиц бот водит мышью влево и вправо", "default": 240, "min": 10, "max": 2000 }
+  ],
+  "workspace": { "version": 1, "demo": "demo/scene.json" },
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-25",
+      "ru": ["Первая версия: бот бегает и смотрит по сторонам клавишами и мышью"],
+      "en": ["First version: the bot runs and looks around with keys and the mouse"] }
+  ]
+}

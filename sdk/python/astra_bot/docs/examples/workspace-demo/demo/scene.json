@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "title": "Spark Arena",
+  "package": "com.astra.demo.sparks",
+  "size": [
+    1600,
+    900
+  ],
+  "start": "menu",
+  "vars": {
+    "hero": 12,
+    "mode": 3
+  },
+  "results": [
+    "win",
+    "win",
+    "loss",
+    "win",
+    "draw",
+    "win",
+    "loss",
+    "win",
+    "loss",
+    "win"
+  ],
+  "screens": {
+    "menu": {
+      "color": "#141a2e",
+      "draw": [
+        {
+          "kind": "text",
+          "rect": [
+            500,
+            60,
+            600,
+            90
+          ],
+          "text": "SPARK ARENA",
+          "size": 64,
+          "color": "#8eacff"
+        },
+        {
+          "kind": "rect",
+          "rect": [
+            120,
+            260,
+            420,
+            420
+          ],
+          "color": "#1f2a4a",
+          "radius": 14
+        },
+        {
+          "kind": "text",
+          "rect": [
+            120,
+            300,
+            420,
+            80
+          ],
+          "text": "HERO",
+          "size": 44,
+          "color": "#ffffff"
+        },
+        {
+          "kind": "text",
+          "rect": [
+            120,
+            560,
+            420,
+            80
+          ],
+          "text": "next >",
+          "size": 34,
+          "color": "#9aa4ba"
+        },
+        {
+          "kind": "code",
+          "rect": [
+            150,
+            430,
+            360,
+            60
+          ],
+          "value": "hero",
+          "bits": 6
+        },
+        {
+          "kind": "rect",
+          "rect": [
+            1060,
+            260,
+            420,
+            420
+          ],
+          "color": "#1f2a4a",
+          "radius": 14
+        },
+        {
+          "kind": "text",
+          "rect": [
+            1060,
+            300,
+            420,
+            80
+          ],
+          "text": "MODE",
+          "size": 44,
+          "color": "#ffffff"
+        },
+        {
+          "kind": "text",
+          "rect": [
+            1060,
+            560,
+            420,
+            80
+          ],
+          "text": "next >",
+          "size": 34,
+          "color": "#9aa4ba"
+        },
+        {
+          "kind": "code",
+          "rect": [
+            1150,
+            430,
+            240,
+            60
+          ],
+          "value": "mode",
+          "bits": 4
+        },
+        {
+          "kind": "rect",
+          "rect": [
+            600,
+            720,
+            400,
+            130
+          ],
+          "color": "#3f6bf2",
+          "radius": 14
+        },
+        {
+          "kind": "text",
+          "rect": [
+            600,
+            720,
+            400,
+            130
+          ],
+          "text": "PLAY",
+          "size": 60,
+          "color": "#ffffff"
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            600,
+            720,
+            400,
+            130
+          ],
+          "goto": "search"
+        },
+        {
+          "rect": [
+            120,
+            260,
+            420,
+            420
+          ],
+          "next": "hero"
+        },
+        {
+          "rect": [
+            1060,
+            260,
+            420,
+            420
+          ],
+          "next": "mode"
+        }
+      ]
+    },
+    "search": {
+      "color": "#2b2140",
+      "match": "find",
+      "draw": [
+        {
+          "kind": "text",
+          "rect": [
+            400,
+            380,
+            800,
+            140
+          ],
+          "text": "Searching...",
+          "size": 56,
+          "color": "#d9c8ff"
+        }
+      ],
+      "after": {
+        "ms": 500,
+        "goto": "battle"
+      }
+    },
+    "battle": {
+      "color": "#1c4a2e",
+      "draw": [
+        {
+          "kind": "code",
+          "rect": [
+            320,
+            40,
+            960,
+            40
+          ],
+          "value": "match",
+          "bits": 32
+        },
+        {
+          "kind": "text",
+          "rect": [
+            500,
+            380,
+            600,
+            120
+          ],
+          "text": "HOLD BOTH STICKS",
+          "size": 44,
+          "color": "#b7e4c7"
+        }
+      ],
+      "sticks": [
+        {
+          "id": "move",
+          "at": [
+            300,
+            640
+          ],
+          "r": 150
+        },
+        {
+          "id": "aim",
+          "at": [
+            1300,
+            640
+          ],
+          "r": 150
+        }
+      ],
+      "after": {
+        "ms": 1200,
+        "goto": "result",
+        "held": [
+          "move",
+          "aim"
+        ]
+      }
+    },
+    "result": {
+      "color": "#0e3340",
+      "draw": [
+        {
+          "kind": "code",
+          "rect": [
+            320,
+            40,
+            960,
+            40
+          ],
+          "value": "match",
+          "bits": 32
+        },
+        {
+          "kind": "result",
+          "rect": [
+            500,
+            240,
+            600,
+            220
+          ]
+        },
+        {
+          "kind": "text",
+          "rect": [
+            500,
+            480,
+            600,
+            80
+          ],
+          "text": "MATCH OVER",
+          "size": 40,
+          "color": "#9ad9e6"
+        },
+        {
+          "kind": "rect",
+          "rect": [
+            600,
+            720,
+            400,
+            130
+          ],
+          "color": "#3f6bf2",
+          "radius": 14
+        },
+        {
+          "kind": "text",
+          "rect": [
+            600,
+            720,
+            400,
+            130
+          ],
+          "text": "OK",
+          "size": 60,
+          "color": "#ffffff"
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            600,
+            720,
+            400,
+            130
+          ],
+          "goto": "menu"
+        }
+      ]
+    }
+  }
+}
