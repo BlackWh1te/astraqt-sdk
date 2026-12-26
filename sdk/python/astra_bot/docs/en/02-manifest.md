@@ -55,13 +55,14 @@ asks for permissions and starts the process. Check it with `astra-bot check`.
 | `screen` | no | the size of the screenshot the templates were cut from, the orientation, and `max_fps` — how many frames per second the bot needs (1–30, 4 by default) |
 | `icon`, `cover` | no | the pictures of the bot: a PNG, JPEG or WebP file in the bot folder |
 | `min_host` | no | the oldest Astra Qt the bot works on, `"1.5.0"` for example. Astra Qt from 1.5.0 on checks it; 1.4.2 and older do not know the field and start the bot |
+| `access` | no | who gets the bot in the catalogue: `"paid"` — by plan (the same without the field), `"all"` — free for everybody, without hours: [plans and hours](10-plan-and-hours.md#paid-or-free-for-everybody) |
 | `layout` | no | the button layout for `self.keys` and `self.mouse`, needs the `app.profile` permission: [keys and the mouse](03-api.md) |
 | `workspace` | no | heroes, the queue, profiles, actions, the demo screen: [the workspace](11-workspace.md) |
 | `i18n` | no | the translations of the labels: `{"en": {"Герои": "Heroes"}}` |
 | `modes` | no | run modes; the first one is the default; in the code it is `self.mode` |
 | `settings` | no | up to 120 settings (Astra Qt before 1.5.0 — 40), the form in Astra Qt; in the code it is `self.settings["key"]` |
 | `status_fields` | no | labels for the fields of `self.status(...)` on the card |
-| `changelog` | no | what changed in every version, the newest one first: `{"version", "date", "ru": [...], "en": [...]}`. The catalogue needs the entry of the current version: [version history](06-publishing.md#2-what-changed-version-history) |
+| `changelog` | no | what changed in every version, the newest one first: `{"version", "date", "ru": [...], "en": [...]}`. Optional: [version history](06-publishing.md#2-what-changed-version-history) |
 
 ## Settings
 

@@ -180,11 +180,9 @@ def test_a_card_that_is_not_a_json_object_is_refused(bot: Path, tmp_path: Path) 
     [{"version": "0.9.0", "ru": ["Старое"], "en": ["Old"]}],
     [{"version": "1.0.0", "ru": ["Только по-русски"]}],
 ])
-def test_pack_refuses_without_the_entry_of_this_version(tmp_path: Path, changelog: Any) -> None:
+def test_pack_does_not_ask_for_the_entry_of_this_version(tmp_path: Path, changelog: Any) -> None:
     folder = write_bot(tmp_path / "nochanges", CODE, bot_id="test.nochanges", changelog=changelog)
-    with pytest.raises(ValueError, match="changelog"):
-        pkg.pack(folder, tmp_path / "dist")
-    assert not (tmp_path / "dist").exists()
+    assert pkg.pack(folder, tmp_path / "dist").is_file()
 
 
 # ------------------------------------------------------- sign and verify

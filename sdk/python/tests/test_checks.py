@@ -4,6 +4,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from astra_bot.checks import Finding, check
 from astra_bot.package import collect
 from conftest import write_bot
@@ -117,25 +119,23 @@ def test_missing_readme_is_a_warning(tmp_path: Path) -> None:
 
 
 # ------------------------------------------------------------- changelog
-def test_a_missing_changelog_entry_is_a_warning_and_a_strict_error(tmp_path: Path) -> None:
+@pytest.mark.parametrize("strict", [False, True])
+def test_a_bot_without_a_changelog_hears_nothing_about_it(tmp_path: Path, strict: bool) -> None:
     folder = make(tmp_path, LOOP.format(extra=""), name="nochanges", changelog=None)
-    manifest, findings = check(folder, strict=False)
+    manifest, findings = check(folder, strict=strict)
     assert manifest is not None and errors(findings) == []
-    assert any("нет записи для версии 1.0.0" in w for w in warnings(findings)), warnings(findings)
-
-    _, strict_findings = check(folder, strict=True)
-    gap = [f for f in strict_findings if "нет записи для версии" in f.message]
-    assert [f.severity for f in gap] == ["error"], "одна находка, а не предупреждение и ошибка сразу"
-    assert gap[0].path == "astra-bot.json"
+    assert not any("changelog" in f.message for f in findings), findings
 
 
-def test_an_entry_without_english_is_an_error_for_the_catalog(tmp_path: Path) -> None:
-    folder = make(tmp_path, LOOP.format(extra=""), name="ruonly",
-                  changelog=[{"version": "1.0.0", "ru": ["Починили промахи"]}])
+@pytest.mark.parametrize("entry, words", [
+    ({"version": "0.9.0", "ru": ["Старое"], "en": ["Old"]}, "нет записи для версии 1.0.0"),
+    ({"version": "1.0.0", "ru": ["Починили промахи"]}, "«en»"),
+])
+def test_a_gap_in_the_changelog_is_only_advice(tmp_path: Path, entry: dict, words: str) -> None:
+    folder = make(tmp_path, LOOP.format(extra=""), name="gap", changelog=[entry])
     _, findings = check(folder, strict=True)
-    found = [f for f in findings if "«en»" in f.message]
-    assert [f.severity for f in found] == ["error"], findings
-    assert "1.0.0" in found[0].message
+    found = [f for f in findings if words in f.message]
+    assert [f.severity for f in found] == ["warn"], findings
 
 
 def test_a_filled_changelog_says_nothing(tmp_path: Path) -> None:

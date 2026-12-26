@@ -16,7 +16,8 @@ What the folder must contain:
 
 ## 2. What changed: version history
 
-The `changelog` field of `astra-bot.json`: one entry per version, the newest one first.
+The `changelog` field of `astra-bot.json`: one entry per version, the newest one first. The field is
+optional: without it the bot runs, is checked and is packed just the same.
 
 ```json
 "changelog": [
@@ -30,12 +31,12 @@ The `changelog` field of `astra-bot.json`: one entry per version, the newest one
 ```
 
 An entry holds `version` as in the manifest, `date` as `2026-12-26` (you may leave it out) and the lines per
-language: `ru`, `en`, `de`, `es`, `pt_BR`. Russian or English is enough, the catalogue needs both.
+language: `ru`, `en`, `de`, `es`, `pt_BR`. Russian or English alone is enough: a player with another language sees that one.
 Up to 20 lines, each up to 300 characters.
 
 The player reads these lines before he updates the bot, and on the bot card, under "What's new".
-`astra-bot check` reminds you of the entry for the current version, with `--strict` it is an error, and
-`astra-bot pack` puts the entry into the card of the catalogue. Keep the old entries in the list: a player who
+If you keep a `changelog`, `astra-bot check` reminds you of the entry for the current version and
+`astra-bot pack` puts it into the card of the catalogue. Keep the old entries in the list: a player who
 has not updated for a while sees the changes of every version after his own.
 
 How to write them:
@@ -62,7 +63,7 @@ it works on devices and build the exe. The statuses of the application are visib
 
 ## 5. Updates
 
-A new version means a new application with the same `id`, a bigger `version` and a new entry in `changelog`.
+A new version means a new application with the same `id`, a bigger `version` and, if you like, a new entry in `changelog`.
 Once it has passed the review the player gets the update on his own: automatic updates are on by default.
 He can also start it by hand, with the "Update" button in the catalogue or in the question before a start,
 where he sees what changed in every version between his own and the new one.

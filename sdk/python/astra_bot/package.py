@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 from .bot import SDK_VERSION
 from .licence import b64u, unb64u
-from .manifest import MANIFEST_NAME, Manifest, _numbers, changelog_gap, load as load_manifest
+from .manifest import MANIFEST_NAME, Manifest, _numbers, load as load_manifest
 
 CARD_FILE = "card/card.json"
 PACKAGE_FILE = "ASTRA-PACKAGE.json"
@@ -133,9 +133,6 @@ def pack(folder: str | Path, out_dir: str | Path | None = None, closed: bool = F
     """Build `<out_dir>/<id>-<version>.astrabot` from a checked bot folder. `closed`: our own build for the catalog."""
     folder = Path(folder).resolve()
     manifest = load_manifest(folder)
-    gap = changelog_gap(manifest.version, manifest.changelog)
-    if gap:
-        raise ValueError(gap)
     files = closed_files(folder) if closed else collect(folder)
     most_files, most_bytes = (MAX_CLOSED_FILES, MAX_CLOSED_BYTES) if closed else (MAX_FILES, MAX_PACKAGE_BYTES)
     if closed and manifest.entry_kind != "exe":

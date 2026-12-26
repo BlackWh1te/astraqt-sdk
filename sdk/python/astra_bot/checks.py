@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
-from .manifest import Manifest, changelog_gap, read as read_manifest
+from .manifest import Manifest, read as read_manifest
 from .package import collect, _excluded, _ignore_patterns
 
 NETWORK_MODULES = {"socket", "requests", "urllib", "urllib3", "http", "httpx", "aiohttp", "websocket", "websockets",
@@ -132,11 +132,6 @@ def check(folder: str | Path, strict: bool = False) -> tuple[Manifest | None, li
     findings += [Finding("warn", "astra-bot.json", 0, w) for w in warnings]
     if manifest is None or not strict:
         return manifest, findings
-    gap = changelog_gap(manifest.version, manifest.changelog)
-    if gap:
-        # Для каталога запись «changelog» обязательна: то же самое, но ошибкой и ровно один раз.
-        findings = [f for f in findings if f.message != gap]
-        findings.append(Finding("error", "astra-bot.json", 0, gap))
     files = collect(folder)
     for rel, path in _python_sources(folder):     # every *.py, even one hidden from the package (P1-6)
         try:

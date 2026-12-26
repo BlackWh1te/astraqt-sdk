@@ -41,6 +41,8 @@ PERMISSIONS: dict[str, str] = {
 }
 SETTING_TYPES = ("bool", "int", "float", "choice", "text")
 ORIENTATIONS = ("landscape", "portrait", "any")
+#: кому доступен бот в каталоге: «paid» — тарифам Astra Qt, «all» — всем, без часов (docs/dev/10-plan-and-hours.md)
+ACCESS = ("paid", "all")
 SETTING_SCOPES = ("hero", "device")
 LANGUAGES = ("en", "de", "es", "pt_BR")
 #: языки записи «changelog»: русский — исходный, остальные как в i18n
@@ -48,7 +50,7 @@ CHANGELOG_LANGUAGES = ("ru", *LANGUAGES)
 KNOWN_TOP_LEVEL = {
     "format", "format_version", "id", "name", "version", "author", "description", "game", "entry", "sdk",
     "permissions", "settings", "modes", "status_fields", "screen", "limits", "i18n", "homepage", "min_host",
-    "icon", "cover", "workspace", "layout", "changelog", "$schema",
+    "icon", "cover", "workspace", "layout", "changelog", "access", "$schema",
 }
 MAX_SETTINGS = 120
 #: hosts before WORKSPACE_HOST accept only this many settings and no `workspace` block
@@ -150,6 +152,7 @@ class Manifest:
     orientation: str = "any"
     max_fps: int = DEFAULT_MAX_FPS
     limits: Limits | None = None
+    access: str = "paid"             # «paid» или «all»: бесплатно для всех
     icon: str = ""
     cover: str = ""
     min_host: str = ""
@@ -310,19 +313,20 @@ def _read_changelog(value: Any, version: str, problems: list[str], warnings: lis
 
 
 def changelog_gap(version: str, changelog: list[Change]) -> str:
-    """Чего не хватает в «changelog» для текущей версии бота; "" — всё на месте.
+    """Совет автору, который ведёт «changelog»: чего нет для текущей версии бота; "" — советовать нечего.
 
-    Один текст на все места: предупреждение манифеста, ошибка `astra-bot check --strict` и отказ `pack()`.
+    Поле по желанию: без него ни `check --strict`, ни `pack()` ничего не говорят, а совет никогда не мешает.
     """
+    if not changelog:
+        return ""
     entry = next((c for c in changelog if c.version == version), None)
     if entry is None:
-        return (f"в «changelog» нет записи для версии {version}: напишите, что изменилось (ru и en), "
-                "без неё бота нельзя упаковать и отдать в каталог")
+        return f"в «changelog» нет записи для версии {version}: игрок не увидит, что в ней изменилось"
     names = {"ru": "русском («ru»)", "en": "английском («en»)"}
     missing = [names[language] for language in ("ru", "en") if not entry.texts.get(language)]
     if missing:
         return (f"в записи «changelog» для версии {version} нет текста на {' и '.join(missing)}: "
-                "без него бота нельзя упаковать и отдать в каталог")
+                "эти игроки увидят её на другом языке")
     return ""
 
 
@@ -638,6 +642,12 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
                     max_fps = DEFAULT_MAX_FPS
 
     limits = read_limits(data.get("limits"), problems, warnings)
+    access = data.get("access", "paid")
+    if access not in ACCESS:
+        problems.append("«access» — «paid» (по тарифам) или «all» (бесплатно для всех)")
+        access = "paid"
+    if access == "all" and limits is not None:
+        warnings.append("«access»: «all» — бот бесплатный для всех, часы из «limits» в каталоге считаться не будут")
     icon = check_image(folder, data["icon"], "«icon»", problems, warnings) if data.get("icon") else ""
     cover = check_image(folder, data["cover"], "«cover»", problems, warnings) if data.get("cover") else ""
 
@@ -647,7 +657,7 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
     changelog = _read_changelog(data.get("changelog"), version, problems, warnings)
     gap = changelog_gap(version, changelog)
     if gap and len(problems) == before_changelog:
-        # Для каталога это ошибка (`astra-bot check --strict`, `pack`), для запуска у себя — только совет.
+        # Только совет: журнал изменений автор ведёт по желанию.
         # Про запись, которую не разобрали, уже сказано выше: второй раз о том же не пишем.
         warnings.append(gap)
 
@@ -695,6 +705,7 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
         game_packages=packages, require_foreground=require_foreground, sdk=str(data.get("sdk") or ""),
         permissions=permissions, settings=settings, modes=modes, status_fields=status_fields,
         base_width=base_width, base_height=base_height, orientation=orientation, max_fps=max_fps, limits=limits,
+        access=access,
         icon=icon, cover=cover, min_host=min_host, layout=layout, workspace=workspace, i18n=i18n,
         changelog=changelog,
     ), problems, warnings

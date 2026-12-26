@@ -320,17 +320,12 @@ def cmd_bench(args: argparse.Namespace) -> int:
 
 
 def cmd_pack(args: argparse.Namespace) -> int:
-    from .manifest import changelog_gap
     from .package import pack, sha256_file
     manifest, findings = run_checks(args.folder, strict=False)
     errors = [f for f in findings if f.severity == "error"]
     for f in errors:
         _out(str(f))
     if manifest is None or errors:
-        return 1
-    gap = changelog_gap(manifest.version, manifest.changelog)
-    if gap:                                   # без записи «changelog» пакет для каталога не собирается
-        _out(f"ERROR astra-bot.json: {gap}")
         return 1
     target = pack(args.folder, args.output)
     _out(f"{target}  {target.stat().st_size / 1024:.0f} КБ  sha256 {sha256_file(target)[:16]}…")

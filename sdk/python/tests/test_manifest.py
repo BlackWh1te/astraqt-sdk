@@ -269,13 +269,12 @@ def test_without_an_entry_for_this_version_a_warning(folder: Path) -> None:
     assert problems == [] and manifest is not None
     assert warnings == [m.changelog_gap("1.0.0", manifest.changelog)], warnings
     assert "в «changelog» нет записи для версии 1.0.0" in warnings[0]
-    assert "нельзя упаковать и отдать в каталог" in warnings[0]
 
 
-def test_without_a_changelog_at_all_the_same_warning(folder: Path) -> None:
+def test_without_a_changelog_at_all_no_warning(folder: Path) -> None:
     manifest, problems, warnings = check(folder, changelog=None)
     assert problems == [] and manifest is not None and manifest.changelog == []
-    assert any("нет записи для версии 1.0.0" in w for w in warnings), warnings
+    assert warnings == []
 
 
 def test_an_entry_without_english_is_a_warning(folder: Path) -> None:
@@ -286,11 +285,11 @@ def test_an_entry_without_english_is_a_warning(folder: Path) -> None:
 
 
 def test_a_bot_without_a_changelog_still_loads(folder: Path) -> None:
-    """Запуск у себя истории версий не требует: она нужна для каталога."""
+    """Историю версий автор ведёт по желанию."""
     (folder / m.MANIFEST_NAME).write_text(json.dumps(base_manifest(changelog=None)), encoding="utf-8")
     manifest = m.load(folder)
     assert manifest.changelog == []
-    assert m.changelog_gap(manifest.version, manifest.changelog) != ""
+    assert m.changelog_gap(manifest.version, manifest.changelog) == ""
 
 
 # -------------------------------------------------------- coerce_settings
@@ -352,3 +351,23 @@ def test_unknown_keys_are_dropped(settings_manifest: m.Manifest) -> None:
     assert "nope" not in result
     assert result["rounds"] == 2
     assert set(result) == set(settings_manifest.defaults())
+
+
+# ---------------------------------------------------------------- access
+def test_a_bot_is_paid_by_default_and_can_be_free_for_everybody(folder: Path) -> None:
+    manifest, problems, warnings = check(folder)
+    assert problems == [] and manifest is not None and manifest.access == "paid"
+    manifest, problems, warnings = check(folder, access="all")
+    assert problems == [] and manifest is not None and manifest.access == "all"
+    assert not any("access" in w for w in warnings), warnings
+
+
+def test_hours_of_a_free_bot_are_only_advice(folder: Path) -> None:
+    manifest, problems, warnings = check(folder, access="all", limits={"plans": {"basic": {"hours": 5}}})
+    assert problems == [] and manifest is not None
+    assert any("«access»" in w for w in warnings), warnings
+
+
+def test_a_wrong_access_is_explained(folder: Path) -> None:
+    manifest, problems, _ = check(folder, access="free")
+    assert manifest is None and "«all»" in joined(problems)

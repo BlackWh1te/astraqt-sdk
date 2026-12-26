@@ -117,6 +117,7 @@
     "max_fps": {"type": "integer", "minimum": 1, "maximum": 30, "default": 4, "description": "Сколько кадров в секунду бот просит у потока телефона."}
    }
   },
+  "access": {"enum": ["paid", "all"], "default": "paid", "description": "Кому доступен бот в каталоге: «paid» — по тарифам Astra Qt, «all» — бесплатно для всех, без часов."},
   "limits": {
    "type": "object",
    "additionalProperties": false,

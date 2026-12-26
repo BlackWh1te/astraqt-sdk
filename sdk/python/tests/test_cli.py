@@ -100,19 +100,12 @@ def test_pack_writes_the_astrabot_file(tmp_path: Path) -> None:
     assert (out / "demo.packed-2.3.4.astrabot").is_file()
 
 
-def test_pack_refuses_without_the_changelog_entry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_bot_without_a_changelog_is_checked_and_packed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     folder = write_bot(tmp_path / "nochanges", BOT_CODE, bot_id="demo.nochanges", changelog=None)
-    assert main(["pack", str(folder), "-o", str(tmp_path / "dist")]) == 1
-    assert "нет записи для версии 1.0.0" in capsys.readouterr().out
-    assert not (tmp_path / "dist").exists()
-
-
-def test_check_asks_for_the_changelog_entry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    folder = write_bot(tmp_path / "nochanges", BOT_CODE, bot_id="demo.nochanges", changelog=None)
-    assert main(["check", str(folder)]) == 0, "без записи бота всё ещё можно запускать у себя"
-    out = capsys.readouterr().out
-    assert "нет записи для версии 1.0.0" in out and "ошибок 0, предупреждений 1" in out
-    assert main(["check", str(folder), "--strict"]) == 1, "для каталога это ошибка"
+    assert main(["check", str(folder), "--strict"]) == 0
+    assert "changelog" not in capsys.readouterr().out
+    assert main(["pack", str(folder), "-o", str(tmp_path / "dist")]) == 0
+    assert (tmp_path / "dist" / "demo.nochanges-1.0.0.astrabot").is_file()
 
 
 def test_pack_refuses_a_broken_bot(tmp_path: Path) -> None:

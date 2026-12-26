@@ -3,6 +3,19 @@
 The bot knows which Astra Qt subscription the player has and decides what to give on it. Hours of matches are counted
 by the **Astra server**, you do not have to write a counter.
 
+## Paid, or free for everybody
+
+Only the licence is mandatory: a verified bot starts with the permission of the Astra server, and the SDK takes care of
+that by itself. The rest is up to you:
+
+| How | What to write in `astra-bot.json` | Who can start it |
+|---|---|---|
+| by plan, with hours | `limits`, see below | the plans in `limits.plans` while there are hours left |
+| by plan, without hours | nothing | any paid plan |
+| free for everybody | `"access": "all"` | everybody whose Astra Qt is active, the trial too |
+
+`access` is what you ask for in the catalogue: when the bot is published we copy it to the server, like `limits`.
+
 ## Different values for different plans
 
 ```python
