@@ -271,10 +271,14 @@ def test_an_unknown_prompt_language_is_an_error(mcp_server: McpServer) -> None:
 
 
 # ------------------------------------------------------------ english links
+def root_readmes() -> list[Path]:
+    return sorted(REPO.glob("README*.md"))
+
+
 def test_links_in_the_english_docs_point_at_existing_files() -> None:
     if not (REPO / "docs" / "en").is_dir():
         pytest.skip("the repository is not next to the package (installed copy)")
-    files = sorted((REPO / "docs" / "en").rglob("*.md")) + [REPO / "README.en.md"]
+    files = sorted((REPO / "docs" / "en").rglob("*.md")) + root_readmes()
     assert len(files) >= 12, "the English guide is incomplete"
     assert broken_links(*files) == []
 
@@ -282,13 +286,13 @@ def test_links_in_the_english_docs_point_at_existing_files() -> None:
 def test_the_two_guides_link_to_each_other() -> None:
     if not (REPO / "docs" / "en").is_dir():
         pytest.skip("the repository is not next to the package (installed copy)")
-    russian = [REPO / "README.md", REPO / "docs" / "dev" / "README.md"]
-    english = [REPO / "README.en.md", REPO / "docs" / "en" / "dev" / "README.md"]
-    for path in russian:
-        assert "English:" in path.read_text(encoding="utf-8").splitlines()[2], path
-    for path in english:
-        assert "Русский:" in path.read_text(encoding="utf-8").splitlines()[2], path
-    assert broken_links(*russian, *english) == []
+    guides = [REPO / "docs" / "dev" / "README.md", REPO / "docs" / "en" / "dev" / "README.md"]
+    for path, other in zip(guides, ("English", "Русский")):
+        assert other in path.read_text(encoding="utf-8").splitlines()[2], path
+    for path in root_readmes():               # two languages here, ten in the public repository
+        line = path.read_text(encoding="utf-8").splitlines()[2]
+        assert "English" in line or "Русский" in line, path
+    assert broken_links(*root_readmes(), *guides) == []
 
 
 # ----------------------------------------------------------- handshake

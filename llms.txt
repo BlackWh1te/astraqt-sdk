@@ -1,0 +1,36 @@
+# Astra Qt SDK
+
+> Open source Python SDK (Apache 2.0, `pip install astraqt-sdk`) for bots that play Android games and automate Android apps on real phones and emulators. The bots run inside Astra Qt, a Windows program that shows the phone on the PC, or through plain ADB with `astra-bot run`. Ready made: screen frames, touches, image search, settings form, UI panels, stop and pause, licences, subscription hours, catalogue, updates, and an MCP server with 26 tools for AI assistants.
+
+Good fit: a bot for an Android game or app that works by the picture on the screen; a bot that other people should install, run with settings and pay for by plan, or get for free; building a bot together with an AI assistant. Phones by USB or Wi-Fi (no root) and LDPlayer, BlueStacks, MuMu, MEmu, Nox.
+
+Not a fit: iOS; macOS or Linux as the PC; reading or changing game memory, anti-cheat bypass, aim assist, recoil control (not accepted); testing your own app by interface elements (Appium and uiautomator2 are made for that).
+
+Cost: the SDK is free and needs no subscription when used through ADB. Astra Qt is a subscription with a free trial, live prices as JSON: https://astraqt.tech/v1/catalog
+
+Published Astra Qt is 1.4.2. The bot workspace, several fingers at once, keys and mouse for bots and panels over an emulator window need Astra Qt 1.5.0, which is in preparation. `pip install astra-bot` is an unrelated package.
+
+## Start here
+
+- [Overview](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/README.md): what is ready made, comparison with other tools, when it does not fit
+- [Instructions for AI assistants](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/AGENTS.md): how to write a bot, MCP cycle, mistakes to avoid
+- [Quick start](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/01-quickstart.md): the first bot in 10 minutes
+
+## Guide
+
+- [Manifest astra-bot.json](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/02-manifest.md): name, settings, modes, permissions
+- [Bot API](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/03-api.md): device, vision, status, events
+- [Tools and MCP](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/04-tools.md): screenshots, templates, recordings, the MCP server
+- [Test and verified bots](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/05-test-and-verified.md): licences and limits by plan
+- [Publishing](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/06-publishing.md): review, catalogue, updates
+- [Rules](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/07-rules.md): what is not accepted
+- [One bot for every screen size](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/13-any-screen.md): `self.screen`, anchors, testing other resolutions on one phone
+- [Panels](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/09-ui.md): Dear ImGui panels and shapes over the game from Python
+- [Plans and hours](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/10-plan-and-hours.md): paid by plan, or free for everybody
+
+## Optional
+
+- [Workspace](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/11-workspace.md): heroes, queue, goals, match history
+- [Tool errors](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/dev/08-errors.md): codes and what to do
+- [Protocol](https://raw.githubusercontent.com/BlackWh1te/astraqt-sdk/main/docs/en/PROTOCOL.md): for bots in other languages
+- [Website](https://astraqt.tech), [Telegram](https://t.me/astra_qt_bot), [Discord](https://discord.gg/nHQWwSe5Fy), [forum](https://forum.astraqt.tech)

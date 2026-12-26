@@ -10,6 +10,8 @@
 | `astra-bot record --seconds 30 --fps 2` | записать кадры в `recordings/<время>` |
 | `astra-bot replay recordings/<папка> <бот>` | прогнать бота по записи без телефона |
 | `astra-bot run <бот> [--mode m] [--set k=v] [-v]` | запуск на устройстве |
+| `astra-bot run <бот> --screen 1080x2400` | запустить (или `shot`) с экраном другого размера на своём телефоне; `astra-bot screen reset` возвращает экран после обрыва |
+| `astra-bot screens <снимки> <бот>` | какие шаблоны находятся на снимках с разных телефонов ([экраны](13-any-screen.md)) |
 | `astra-bot run <бот> --no-ticket` | проверить, что бот сам встаёт без лицензии |
 | `astra-bot bench` | скорость снимков экрана |
 | `astra-bot check [--strict]` | манифест; со `--strict` — проверки кода как для каталога |

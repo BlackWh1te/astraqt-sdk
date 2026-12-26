@@ -12,6 +12,7 @@
 - `screen.max_fps` до 30 кадров в секунду, `frame.viewport()` для игр с полосами по краям.
 - Устройство «Демо-экран» и `astra-bot run --demo [--size] [--goal] [--queue] [--new-series]`.
 - Настройки: `group`, `unit`, `step`, `depends_on`, `scopes`, `restart`, `secret`, картинки вариантов; до 120 штук.
+- Один бот для всех экранов: `self.screen` принимает координаты своего телефона, держит кнопки за их края, сам знает масштаб и место шаблонов (`templates/places.json` пишет `astra-bot crop`). `screen.scale`, `screen.aspect` в манифесте, `astra-bot run --screen 1080x2400` и `astra-bot screens`. Всё по желанию (`docs/dev/13-any-screen.md`).
 - Клавиши и мышь: `self.keys` и `self.mouse` играют кнопками по раскладке — своей (`"layout"` в манифесте) или пользователя. Нужно разрешение `app.profile`, пример — `examples/keys-demo`.
 - Панели `self.ui` и фигуры `self.app.hud` можно показать поверх окна эмулятора: переключатель в Astra Qt, по умолчанию выключен, код бота прежний (`docs/dev/09-ui.md`).
 - `icon`, `cover`, `min_host`, `i18n` в манифесте, схема `docs/astra-bot.schema.json`.

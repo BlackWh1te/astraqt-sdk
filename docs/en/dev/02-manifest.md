@@ -52,7 +52,7 @@ asks for permissions and starts the process. Check it with `astra-bot check`.
 | `entry` | yes | `{"python": "main.py"}`; for the catalogue we build the exe ourselves |
 | `sdk` | no | the SDK version the bot was checked with |
 | `permissions` | no | see below |
-| `screen` | no | the size of the screenshot the templates were cut from, the orientation, and `max_fps` — how many frames per second the bot needs (1–30, 4 by default) |
+| `screen` | no | the size of the screenshot the templates were cut from, the orientation, and `max_fps` — how many frames per second the bot needs (1–30, 4 by default). Optional `scale` and `aspect`: [one bot for every screen](13-any-screen.md) |
 | `icon`, `cover` | no | the pictures of the bot: a PNG, JPEG or WebP file in the bot folder |
 | `min_host` | no | the oldest Astra Qt the bot works on, `"1.5.0"` for example. Astra Qt from 1.5.0 on checks it; 1.4.2 and older do not know the field and start the bot |
 | `access` | no | who gets the bot in the catalogue: `"paid"` — by plan (the same without the field), `"all"` — free for everybody, without hours: [plans and hours](10-plan-and-hours.md#paid-or-free-for-everybody) |

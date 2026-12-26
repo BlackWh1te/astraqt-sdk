@@ -7,6 +7,9 @@
     astra-bot devices                       подключённые устройства
     astra-bot shot [-o file.png]            снимок экрана для шаблонов
     astra-bot crop shot.png X Y W H -o templates/btn.png   вырезать шаблон
+    astra-bot screens <снимки> [папка]      найти шаблоны бота на снимках с разных телефонов
+    astra-bot run --screen 1080x2400        проверить чужой экран на своём телефоне
+    astra-bot screen reset                  вернуть экран, если запуск с --screen оборвался
     astra-bot record --seconds 30           записать кадры для прогонов без телефона
     astra-bot replay recordings/<папка>     прогнать бота по записи (нажатия — в файл)
     astra-bot bench                         скорость снимков экрана
@@ -57,6 +60,33 @@ def _adb_backend(args: argparse.Namespace):
     except HostError as exc:
         raise SystemExit(exc.message)
     return AdbBackend(adb, serial), adb, serial
+
+
+def _screen_override(args: argparse.Namespace, backend, serial: str):
+    """`--screen WxH`: с согласия разработчика его телефон на время показывает другой размер."""
+    from .devhost.host import astra_home
+    from .devhost.resize import ScreenOverride, parse_screen
+    try:
+        w, h, dpi = parse_screen(args.screen)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
+    if not args.yes:
+        _out(f"Телефон {serial} на время покажет экран {w}x{h} ({dpi} dpi): у всех программ сменится раскладка, игра может "
+             "загрузиться заново. В конце прежний экран вернётся.")
+        if input("Продолжить? [y/N] ").strip().lower() not in ("y", "yes", "д", "да"):
+            raise SystemExit("Экран не менялся.")
+    override = ScreenOverride(backend.shell_out, serial, astra_home())
+    override.set(w, h, dpi)
+    _out(f"Экран телефона: {w}x{h}, {dpi} dpi.")
+    return override
+
+
+def _screen_back(override) -> None:
+    try:
+        override.restore()
+        _out("Прежний экран телефона возвращён.")
+    except Exception as exc:  # noqa: BLE001 - размер экрана важнее вида ошибки
+        _out(f"ERROR экран не вернулся: {exc}. Подключите телефон и выполните: astra-bot screen reset")
 
 
 # ---------------------------------------------------------------------- new
@@ -208,10 +238,15 @@ def cmd_run(args: argparse.Namespace) -> int:
         _out(f"Действия бота записаны в {backend.actions_file} ({len(backend.actions)} шт.)")
         return code
     backend, adb, serial = _adb_backend(args)
+    override = None
     try:
+        if getattr(args, "screen", None):
+            override = _screen_override(args, backend, serial)
         host = _console_host(args.folder, backend, args, adb=(adb, serial))
         return _run_host(host)
     finally:
+        if override is not None:
+            _screen_back(override)
         backend.close()
 
 
@@ -238,11 +273,17 @@ def cmd_devices(args: argparse.Namespace) -> int:
 def cmd_shot(args: argparse.Namespace) -> int:
     from .frame import Frame
     backend, _, serial = _adb_backend(args)
+    override = None
     try:
+        if args.screen:
+            override = _screen_override(args, backend, serial)
+            input("Откройте нужную страницу игры и нажмите Enter: ")
         t = time.perf_counter()
         frame = Frame(backend.frame())
         ms = (time.perf_counter() - t) * 1000
     finally:
+        if override is not None:
+            _screen_back(override)
         backend.close()
     out = Path(args.output or f"shots/shot-{time.strftime('%Y%m%d-%H%M%S')}.png")
     frame.save(out)
@@ -254,7 +295,12 @@ def cmd_shot(args: argparse.Namespace) -> int:
 def cmd_crop(args: argparse.Namespace) -> int:
     from . import vision
     from .frame import Frame
+    from .screen import parse_anchor, remember_place
     frame = Frame.load(args.image)
+    try:
+        parse_anchor(args.anchor)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     region = tuple(float(v) if "." in v else int(v) for v in (args.x, args.y, args.w, args.h))
     try:
         piece = frame.crop(region)  # type: ignore[arg-type]
@@ -264,6 +310,7 @@ def cmd_crop(args: argparse.Namespace) -> int:
         raise SystemExit("пустая область: проверьте X Y W H")
     out = Path(args.output or f"templates/{Path(args.image).stem}-{piece.width}x{piece.height}.png")
     piece.save(out)
+    remember_place(out, frame.size, frame.rect(region), args.anchor)     # type: ignore[arg-type]
     hits = vision.find_all(frame, piece, 0.9, max_results=5)
     _out(f"{out}  {piece.width}x{piece.height}")
     if len(hits) > 1:
@@ -271,6 +318,57 @@ def cmd_crop(args: argparse.Namespace) -> int:
              "или ищите в region=(...).")
     _out(f"Базовый размер снимка: {frame.width}x{frame.height} — впишите его в манифест: "
          f"\"screen\": {{\"base_width\": {frame.width}, \"base_height\": {frame.height}}}")
+    return 0
+
+
+def cmd_screens(args: argparse.Namespace) -> int:
+    """Все шаблоны бота на снимках с разных телефонов: что найдётся через `self.screen.find`, а что нет."""
+    from types import SimpleNamespace
+    from . import vision
+    from .frame import Frame
+    from .manifest import read as read_manifest
+    from .screen import Screen, aspect_problem
+    folder = Path(args.folder)
+    manifest, problems, _ = read_manifest(folder)
+    if manifest is None:
+        raise SystemExit("astra-bot.json: " + "; ".join(problems))
+    kinds = (".png", ".jpg", ".jpeg")
+    shots = Path(args.shots)
+    images = [shots] if shots.is_file() else sorted(p for p in shots.rglob("*") if p.suffix.lower() in kinds)
+    templates = sorted(p for p in (folder / args.templates).rglob("*") if p.suffix.lower() in kinds)
+    if not images or not templates:
+        raise SystemExit(f"снимков: {len(images)}, шаблонов: {len(templates)} — нужен хотя бы один снимок и один шаблон")
+    vision.configure(base_size=(manifest.base_width, manifest.base_height), root=folder)
+    missed = 0
+    for image in images:
+        shot = Frame.load(image)
+        device = SimpleNamespace(size=shot.size, frame=lambda shot=shot: shot)
+        screen = Screen(device, (manifest.base_width, manifest.base_height), manifest.screen_scale)
+        unfit = aspect_problem(shot.size, manifest.aspect)
+        _out(f"{image.name}  {shot.width}x{shot.height}" + (f"  — {unfit}" if unfit else ""))
+        for path in templates:
+            hit = screen.find(path.resolve(), args.threshold, frame=shot)
+            if hit is None:
+                near = screen.find(path.resolve(), 0.01, frame=shot)
+                missed += 1
+                _out(f"  нет     {path.stem:24} лучший счёт {near.score if near else 0:.2f}")
+            else:
+                x, y = screen.to_device(hit)
+                _out(f"  найден  {path.stem:24} счёт {hit.score:.2f}  место {x:.3f}, {y:.3f}")
+    _out(f"Снимков {len(images)}, шаблонов {len(templates)}, не найдено {missed}. "
+         "Шаблон с другой страницы игры и не должен находиться: смотрите на свои.")
+    return 0
+
+
+def cmd_screen(args: argparse.Namespace) -> int:
+    from .devhost.host import astra_home
+    from .devhost.resize import ScreenOverride
+    backend, _, serial = _adb_backend(args)
+    try:
+        done = ScreenOverride(backend.shell_out, serial, astra_home()).restore()
+    finally:
+        backend.close()
+    _out("Прежний экран телефона возвращён." if done else "Экран этого телефона astra-bot не менял.")
     return 0
 
 
@@ -406,9 +504,14 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--queue", metavar="ГЕРОЙ[:РЕЖИМ],…", help="очередь матчей, например ember:duel,frost")
         sp.add_argument("--new-series", action="store_true", help="начать серию заново (история остаётся)")
 
+    def screen_args(sp: argparse.ArgumentParser) -> None:
+        sp.add_argument("--screen", metavar="WxH[/dpi]", help="на время показать на телефоне экран другого размера, например 1080x2400")
+        sp.add_argument("--yes", "-y", action="store_true", help="не спрашивать согласия на --screen")
+
     sp = sub.add_parser("run", help="запустить бота")
     sp.add_argument("folder", nargs="?", default=".")
     device_args(sp)
+    screen_args(sp)
     run_args(sp)
     sp.add_argument("--replay", help="папка записи вместо телефона")
     sp.add_argument("--demo", action="store_true", help="демо-экран вместо телефона (сценарий из workspace.demo)")
@@ -427,6 +530,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("shot", help="снимок экрана")
     device_args(sp)
+    screen_args(sp)
     sp.add_argument("--output", "-o")
     sp.set_defaults(func=cmd_shot)
 
@@ -435,7 +539,20 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("x", "y", "w", "h"):
         sp.add_argument(name)
     sp.add_argument("--output", "-o")
+    sp.add_argument("--anchor", default="", help="край, за который держится кнопка, для self.screen: \"bottom right\"")
     sp.set_defaults(func=cmd_crop)
+
+    sp = sub.add_parser("screens", help="найти шаблоны бота на снимках с разных телефонов")
+    sp.add_argument("shots", help="снимок или папка снимков")
+    sp.add_argument("folder", nargs="?", default=".")
+    sp.add_argument("--templates", default="templates", help="папка шаблонов внутри бота")
+    sp.add_argument("--threshold", type=float, default=0.85)
+    sp.set_defaults(func=cmd_screens)
+
+    sp = sub.add_parser("screen", help="вернуть экран телефона после --screen")
+    sp.add_argument("action", choices=("reset",))
+    device_args(sp)
+    sp.set_defaults(func=cmd_screen)
 
     sp = sub.add_parser("record", help="записать кадры")
     device_args(sp)

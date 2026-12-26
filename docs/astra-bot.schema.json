@@ -114,7 +114,9 @@
     "base_width": {"type": "integer", "minimum": 0, "maximum": 10000, "description": "Ширина снимка, на котором вырезаны шаблоны."},
     "base_height": {"type": "integer", "minimum": 0, "maximum": 10000, "description": "Высота того же снимка."},
     "orientation": {"enum": ["landscape", "portrait", "any"], "description": "Ориентация игры."},
-    "max_fps": {"type": "integer", "minimum": 1, "maximum": 30, "default": 4, "description": "Сколько кадров в секунду бот просит у потока телефона."}
+    "max_fps": {"type": "integer", "minimum": 1, "maximum": 30, "default": 4, "description": "Сколько кадров в секунду бот просит у потока телефона."},
+    "scale": {"anyOf": [{"enum": ["short", "width", "height", "auto"]}, {"type": "number", "minimum": 0, "maximum": 1}], "default": "short", "description": "Для self.screen: с какой стороной экрана растёт интерфейс игры; число — от 0 (ширина) до 1 (высота)."},
+    "aspect": {"type": "array", "items": {"type": "number", "minimum": 1, "maximum": 5}, "minItems": 2, "maxItems": 2, "description": "Какие экраны бот умеет: от и до, длинная сторона к короткой. На другом экране бот не запустится и скажет почему."}
    }
   },
   "access": {"enum": ["paid", "all"], "default": "paid", "description": "Кому доступен бот в каталоге: «paid» — по тарифам Astra Qt, «all» — бесплатно для всех, без часов."},

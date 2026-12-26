@@ -20,6 +20,7 @@ is open to your bot through the engine. You only write the logic: what to look f
 10. [The player's subscription](10-plan-and-hours.md) — plan, hours and levels: what to give on Basic, Plus, Pro and Max.
 11. [The workspace](11-workspace.md) — heroes, the queue, goals, history, two fingers, the demo screen, a neural network in a `.venv`.
 12. [Moving to SDK 1.3.0](12-migration-1.3.md) — from the old SDK and from your own controller.
+13. [One bot for every screen](13-any-screen.md) — `self.screen`: the coordinates of your phone on any player's screen.
 
 If you make your own game, there is [Astra Game Bridge](../GAME_BRIDGE.md): the bot gets the state of the world
 straight from the game. The protocol for bots written in other languages is [PROTOCOL.md](../PROTOCOL.md) and

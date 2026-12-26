@@ -40,6 +40,7 @@ from .hours import ANSWER_SEC, RETRY_SEC, NoHours, Plan, Play, plan_of
 from .licence import TicketGuard
 from .manifest import Manifest, read as read_manifest
 from .protocol import PROTOCOL_VERSION, Connection
+from .screen import Screen, aspect_problem
 from .series import Job, Series, features_have
 from .tools import AppTools, Bridge
 from .ui import Ui, UiEvent
@@ -68,6 +69,7 @@ class Bot:
 
     Available in every hook: self.device, self.app, self.ui, self.bridge, self.settings, self.mode, self.log,
     self.keys and self.mouse (play with keys and the mouse by a button layout, docs/dev/03-api.md),
+    self.screen (coordinates of one phone on every screen, docs/dev/13-any-screen.md),
     self.data_dir, self.manifest, self.run_kind ("test" or "verified"), self.plan (the player's subscription).
     With a `workspace` in the manifest there is also self.series (the queue of matches), self.collections
     (heroes and the like), self.profile and self.behaviour() (docs/WORKSPACE.md).
@@ -81,6 +83,7 @@ class Bot:
     app: AppTools
     keys: Keys
     mouse: Mouse
+    screen: Screen
     ui: Ui
     bridge: Bridge
     manifest: Manifest
@@ -789,10 +792,22 @@ class _Runtime:
         bot.device.wait_game = manifest.workspace is not None
         bot.app = AppTools(self.call, self.gate)
         bot._controls = Controls(self.call, bot.device, self.sleep, own_layout=self.folder / manifest.layout if manifest.layout else None)
-        bot.keys, bot.mouse = Keys(bot._controls), Mouse(bot._controls)
+        screen = Screen(bot.device, (manifest.base_width, manifest.base_height), manifest.screen_scale, sleep=self.sleep,
+                        store=data_dir / "screen.json", package=manifest.game_packages[0] if manifest.game_packages else "")
+        for name, value in (("keys", Keys(bot._controls)), ("mouse", Mouse(bot._controls)), ("screen", screen)):
+            if name not in vars(bot) and not hasattr(type(bot), name):      # у старого бота могло быть своё поле с этим именем
+                setattr(bot, name, value)
         bot.ui = Ui(self.call)
         bot.bridge = Bridge(self.call)
         self.setup_workspace(bot, hello)
+
+        unfit = aspect_problem(bot.device.size, manifest.aspect)
+        if unfit:                                               # бот сам объявил, какие экраны он умеет
+            logging.getLogger("bot").error("%s", unfit)
+            self.status(unfit, {})
+            self._send_status()
+            bot.device.close()
+            return self.finish(EXIT_ERROR, "screen")
 
         code, reason = EXIT_OK, "finished"
         try:

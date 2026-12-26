@@ -60,11 +60,15 @@ class Template:
         return Template(self.name, cv2.resize(self.image, (w, h), interpolation=interp), mask)
 
 
+def template_path(path: str | Path) -> Path:
+    """Relative paths of templates are taken from the bot folder."""
+    p = Path(path)
+    return p if p.is_absolute() else _root / p
+
+
 def load_template(path: str | Path) -> Template:
     """Load (and cache) a template PNG. Relative paths are taken from the bot folder."""
-    p = Path(path)
-    if not p.is_absolute():
-        p = _root / p
+    p = template_path(path)
     try:
         mtime = p.stat().st_mtime
     except OSError as exc:
@@ -114,6 +118,9 @@ def auto_scale(frame: Frame) -> float:
     Масштаб идёт по КОРОТКОЙ стороне: размер интерфейса игра выбирает по высоте экрана, а не по его длине.
     Снимок 2400x1080 -> кадр 1920x1080 даёт 1.0, а 2560x1440 — 1.333. Портретные размеры считаются так же.
     """
+    known = getattr(frame, "template_scale", None)      # кадр self.screen.frame() уже в пикселях снимка
+    if known is not None:
+        return float(known)
     bw, bh = _base_size
     if bw <= 0 or bh <= 0:
         return 1.0
@@ -182,7 +189,7 @@ def find_all(frame: Frame, template: str | Path | Template | Frame | np.ndarray,
     t = _as_template(template)
     found = _find_scaled(frame, t, auto_scale(frame) if scale is None else scale, threshold, region, gray,
                          max_results)
-    if found or scale is not None:
+    if found or scale is not None or getattr(frame, "template_scale", None) is not None:
         return found
     other = _long_scale(frame)
     if _other_aspect(frame) and abs(other - auto_scale(frame)) > 0.01:

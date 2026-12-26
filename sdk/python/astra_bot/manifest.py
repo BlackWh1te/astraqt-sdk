@@ -41,6 +41,7 @@ PERMISSIONS: dict[str, str] = {
 }
 SETTING_TYPES = ("bool", "int", "float", "choice", "text")
 ORIENTATIONS = ("landscape", "portrait", "any")
+SCREEN_SCALES = ("short", "width", "height", "auto")
 #: кому доступен бот в каталоге: «paid» — тарифам Astra Qt, «all» — всем, без часов (docs/dev/10-plan-and-hours.md)
 ACCESS = ("paid", "all")
 SETTING_SCOPES = ("hero", "device")
@@ -150,6 +151,8 @@ class Manifest:
     base_width: int = 0
     base_height: int = 0
     orientation: str = "any"
+    screen_scale: str | float = "short"                         # self.screen: как растёт интерфейс игры
+    aspect: tuple[float, float] | None = None                  # какие экраны бот умеет, длинная сторона к короткой
     max_fps: int = DEFAULT_MAX_FPS
     limits: Limits | None = None
     access: str = "paid"             # «paid» или «all»: бесплатно для всех
@@ -617,6 +620,8 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
     base_width = base_height = 0
     orientation = "any"
     max_fps = DEFAULT_MAX_FPS
+    screen_scale: str | float = "short"
+    aspect: tuple[float, float] | None = None
     screen = data.get("screen")
     if screen is not None:
         if not isinstance(screen, dict):
@@ -640,6 +645,20 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
                 if isinstance(max_fps, bool) or not isinstance(max_fps, int) or not 1 <= max_fps <= MAX_FPS:
                     problems.append(f"«screen.max_fps» — целое число от 1 до {MAX_FPS}")
                     max_fps = DEFAULT_MAX_FPS
+            if screen.get("scale") is not None:
+                value = screen["scale"]
+                number = isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1
+                if value in SCREEN_SCALES or number:
+                    screen_scale = value
+                else:
+                    problems.append(f"«screen.scale» — {', '.join(SCREEN_SCALES)} или число от 0 (по ширине) до 1 (по высоте)")
+            if screen.get("aspect") is not None:
+                value = screen["aspect"]
+                if (isinstance(value, list) and len(value) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+                        and 1 <= value[0] <= value[1] <= 5):
+                    aspect = (float(value[0]), float(value[1]))
+                else:
+                    problems.append("«screen.aspect» — от и до, длинная сторона к короткой, например [1.77, 2.4]")
 
     limits = read_limits(data.get("limits"), problems, warnings)
     access = data.get("access", "paid")
@@ -705,6 +724,7 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
         game_packages=packages, require_foreground=require_foreground, sdk=str(data.get("sdk") or ""),
         permissions=permissions, settings=settings, modes=modes, status_fields=status_fields,
         base_width=base_width, base_height=base_height, orientation=orientation, max_fps=max_fps, limits=limits,
+        screen_scale=screen_scale, aspect=aspect,
         access=access,
         icon=icon, cover=cover, min_host=min_host, layout=layout, workspace=workspace, i18n=i18n,
         changelog=changelog,

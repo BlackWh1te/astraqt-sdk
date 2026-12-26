@@ -10,6 +10,7 @@ from .errors import (EXIT_DEVICE_LOST, EXIT_ERROR, EXIT_LICENCE, EXIT_OK, EXIT_P
                      ManifestError, Stopped)
 from .frame import Frame, Match, Point, Viewport
 from .hours import NoHours, Plan, Play
+from .screen import Screen
 from .series import Job, PlayedMatch, Progress, Report, Series
 from .ui import Panel, Ui, UiEvent
 from .controls import Keys, Mouse
@@ -19,6 +20,6 @@ __version__ = SDK_VERSION
 __all__ = [
     "Bot", "run", "vision", "Frame", "Match", "Point", "Viewport", "Stopped", "CallError", "DeviceLost",
     "ManifestError", "Panel", "Ui", "UiEvent", "NoHours", "Plan", "Play",
-    "Series", "Job", "PlayedMatch", "Progress", "Report", "Action", "Clip", "Roster", "Keys", "Mouse",
+    "Series", "Job", "PlayedMatch", "Progress", "Report", "Action", "Clip", "Roster", "Keys", "Mouse", "Screen",
     "EXIT_OK", "EXIT_ERROR", "EXIT_LICENCE", "EXIT_PROTOCOL", "EXIT_DEVICE_LOST", "__version__",
 ]

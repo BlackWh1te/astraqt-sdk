@@ -56,6 +56,7 @@ on from the same place. You do not have to do anything about it.
 | | |
 |---|---|
 | `self.device` | the screen and the input |
+| `self.screen` | the coordinates and templates of your phone on any screen ([screens](13-any-screen.md)) |
 | `self.app` | Astra Qt tools: profiles, macros, recording, AI, HUD |
 | `self.ui` | your own panels in the Astra Qt window ([panels](09-ui.md)) |
 | `self.bridge` | the bridge into your game ([GAME_BRIDGE](../GAME_BRIDGE.md)) |

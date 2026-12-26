@@ -55,6 +55,7 @@ if __name__ == "__main__":
 | | |
 |---|---|
 | `self.device` | экран и ввод |
+| `self.screen` | координаты и шаблоны своего телефона на любом экране ([экраны](13-any-screen.md)) |
 | `self.app` | инструменты Astra Qt: профили, макросы, запись, AI, HUD |
 | `self.ui` | свои панели в окне Astra Qt ([панели](09-ui.md)) |
 | `self.bridge` | мост в вашу игру ([GAME_BRIDGE](../GAME_BRIDGE.md)) |

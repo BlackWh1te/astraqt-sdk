@@ -155,6 +155,8 @@ def cv_crop(server: Any, a: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[
         rel += ".png"
     path = project.resolve(rel, kinds=("image",))
     piece.save(path)
+    from .screen import remember_place
+    remember_place(path, frame.size, rect)
 
     warnings: list[str] = []
     others = [h for h in vision.find_all(frame, piece, UNIQUE_THRESHOLD, scale=1.0, max_results=5)][1:]
