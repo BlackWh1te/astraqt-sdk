@@ -1,0 +1,4 @@
+# The same bytes on every system: Git for Windows would turn LF into CRLF on checkout.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
