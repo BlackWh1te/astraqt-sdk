@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "astraqt-sdk"
-version = "1.3.0rc1"
+version = "1.3.0rc2"
 description = "Astra Bot Engine SDK: write bots for Android games and apps that run inside Astra Qt"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -41,7 +41,7 @@ if __name__ == "__main__":
 
 `on_stop` is not reached at all when the run never started: `bad_manifest`, `no_hello`, `bad_protocol`,
 `wrong_bot`, `bad_run_kind`, `no_licence`. They show up in the log and in the exit code (`stopped.reason`
-in docs/PROTOCOL.md).
+in docs/en/PROTOCOL.md).
 
 `on_stop` has 15 seconds, and `self.sleep()` there waits at most 2 seconds at a time. Taps work only in bots
 without a `workspace`: with one, the input is closed from the first second of the stop and the SDK skips them.

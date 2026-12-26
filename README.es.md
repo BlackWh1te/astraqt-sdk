@@ -82,7 +82,7 @@ claude mcp add astra-bot -- astra-bot mcp
 ```
 
 La guía, el protocolo y los ejemplos están dentro del paquete, el asistente los lee con `docs_read`.
-Herramientas: [04-tools.md](docs/en/dev/04-tools.md). Una página escrita para los asistentes: [AGENTS.md](AGENTS.md).
+Herramientas: [04-tools.md](docs/es/dev/04-tools.md). Una página escrita para los asistentes: [AGENTS.md](AGENTS.md).
 
 ## Cómo llega un bot a los jugadores
 
@@ -92,8 +92,8 @@ Herramientas: [04-tools.md](docs/en/dev/04-tools.md). Una página escrita para l
 3. **Catálogo.** Los jugadores lo instalan con un botón y reciben las actualizaciones solos. Por plan con horas, por plan
    sin horas o gratis para todos: tú eliges.
 
-Detalles: [bots de prueba y verificados](docs/en/dev/05-test-and-verified.md), [planes y horas](docs/en/dev/10-plan-and-hours.md),
-[publicación](docs/en/dev/06-publishing.md).
+Detalles: [bots de prueba y verificados](docs/es/dev/05-test-and-verified.md), [planes y horas](docs/es/dev/10-plan-and-hours.md),
+[publicación](docs/es/dev/06-publishing.md).
 
 ## Comparado con montarlo tú mismo
 
@@ -112,7 +112,7 @@ Estos proyectos son buenos y algunos hacen su parte mejor. La diferencia está e
 - iPhone y iPad: solo Android.
 - macOS y Linux como PC: Astra Qt es un programa para Windows.
 - Bots que leen o cambian la memoria de un juego, esquivan un anticheat, apuntan por el jugador o compensan el retroceso.
-  Esos bots no se aceptan: [reglas](docs/en/dev/07-rules.md).
+  Esos bots no se aceptan: [reglas](docs/es/dev/07-rules.md).
 - Probar tu propia aplicación por los elementos de su interfaz: para eso están Appium y uiautomator2, Astra Qt va por la imagen.
 - Una granja en la nube sin PC: un bot se ejecuta en un PC con Windows y un teléfono o un emulador.
 
@@ -122,8 +122,8 @@ La automatización puede infringir las reglas de un juego concreto, y el juego p
 
 | Qué | Dónde |
 |---|---|
-| Tu primer bot en 10 minutos | [docs/en/dev/01-quickstart.md](docs/en/dev/01-quickstart.md) |
-| La guía completa | [docs/en/dev/](docs/en/dev/README.md) |
+| Tu primer bot en 10 minutos | [docs/es/dev/01-quickstart.md](docs/es/dev/01-quickstart.md) |
+| La guía completa | [docs/es/dev/](docs/es/dev/README.md) |
 | Bots de ejemplo | [examples/](examples/) |
 | Protocolo, para un bot en otro lenguaje | [docs/en/PROTOCOL.md](docs/en/PROTOCOL.md) |
 | Puente hacia tu propio juego | [docs/en/GAME_BRIDGE.md](docs/en/GAME_BRIDGE.md) |

@@ -640,6 +640,9 @@ def validate(data: Any, folder: Path | None = None) -> tuple[Manifest | None, li
             if orientation not in ORIENTATIONS:
                 problems.append(f"«screen.orientation» — одно из {', '.join(ORIENTATIONS)}")
                 orientation = "any"
+            if orientation in ("landscape", "portrait") and base_width != base_height and (base_width > base_height) != (orientation == "landscape"):
+                warnings.append(f"«screen»: orientation — {orientation}, а снимок {base_width}x{base_height} повёрнут иначе; "
+                                "проверьте, не перепутаны ли base_width и base_height")
             if screen.get("max_fps") is not None:
                 max_fps = screen["max_fps"]
                 if isinstance(max_fps, bool) or not isinstance(max_fps, int) or not 1 <= max_fps <= MAX_FPS:

@@ -89,5 +89,6 @@ it will not be accepted. Automation may break the rules of a game: tell the user
 
 - Sources are in `sdk/python/astra_bot`, tests in `sdk/python/tests`. Run `python -X utf8 -m pytest -q` in `sdk/python`.
 - `docs/` and `examples/` are copied into the package: after an edit run `python tools/sync_docs.py`.
-- Russian (`docs/dev`) and English (`docs/en/dev`) must say the same.
+- Russian (`docs/dev`) and English (`docs/en/dev`) must say the same; the other eight languages (`docs/<language>/dev`) follow
+  the English text, `python tools/check_i18n.py` compares them.
 - The bot protocol is described in [docs/en/PROTOCOL.md](docs/en/PROTOCOL.md); keep old bots working.

@@ -44,7 +44,7 @@ def loop(self):
 | `tap(x, y)`, `hold(x, y, ms=600)`, `swipe(from, to, ms=300)` | numbers are pixels of your screenshot, `Match` and `Point` are places already found |
 | `frame()` | the frame in pixels of your screenshot: 1080×2400 with a base of 1440×3120 looks like 1440×3200 |
 | `region(x, y, w, h)`, `point(x, y)` | where this area or point is on the player's screen, for `frame().crop(...)` |
-| `to_device(x, y)` | fractions for `self.device`, for example `self.device.finger(0, self.screen.to_device(300, 2700))` |
+| `to_device(x, y)` | fractions for `self.device`, for example `with self.device.finger(0, self.screen.to_device(300, 2700)):` |
 | `size` | the size of the player's screen in your pixels |
 
 Tap what `self.screen` found with `self.screen.tap`, and what `vision` found on an ordinary frame with `self.device.tap`.

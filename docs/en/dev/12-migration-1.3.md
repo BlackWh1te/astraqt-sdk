@@ -2,12 +2,13 @@
 
 ## From SDK 1.2.0
 
-You do not have to change the code: a bot without the `workspace` field works as it did before. Check three things.
+You do not have to change the code: a bot without the `workspace` field works as it did before. Check these points.
 
 | It was | It is now |
 |---|---|
 | `device.touch` answered `unsupported` | it works: 10 fingers on a phone in Astra Qt and on the demo screen, 1 over ADB |
 | up to 40 settings | up to 120; above 40 — set `"min_host": "1.5.0"` |
+| templates grew with the long side of the screen | they grow with the short side, like the game's own interface; if nothing is found, the old way is tried too |
 | taps worked in `on_stop` | they still do while the bot has no `workspace`. With `workspace` "Stop" closes the input at once, and `on_stop` is left to save the data |
 
 The package is now called `astraqt-sdk`; the code still says `from astra_bot import ...` and the command is still `astra-bot`.

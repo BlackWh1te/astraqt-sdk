@@ -82,7 +82,7 @@ claude mcp add astra-bot -- astra-bot mcp
 ```
 
 الدليل والبروتوكول والأمثلة كلّها داخل الحزمة، ويقرؤها المساعد بالأداة `docs_read`.
-الأدوات: [04-tools.md](docs/en/dev/04-tools.md). وصفحة مكتوبة للمساعدين: [AGENTS.md](AGENTS.md).
+الأدوات: [04-tools.md](docs/ar/dev/04-tools.md). وصفحة مكتوبة للمساعدين: [AGENTS.md](AGENTS.md).
 
 ## كيف يصل الروبوت إلى اللاعبين
 
@@ -92,8 +92,8 @@ claude mcp add astra-bot -- astra-bot mcp
 3. **الكتالوج.** يثبّته اللاعبون بزرّ واحد ويحصلون على التحديثات تلقائيًا. بخطّة فيها ساعات، أو بخطّة بلا ساعات،
    أو مجانًا للجميع: الخيار لك.
 
-التفاصيل: [الروبوتات التجريبية والمعتمدة](docs/en/dev/05-test-and-verified.md)، [الخطط والساعات](docs/en/dev/10-plan-and-hours.md)،
-[النشر](docs/en/dev/06-publishing.md).
+التفاصيل: [الروبوتات التجريبية والمعتمدة](docs/ar/dev/05-test-and-verified.md)، [الخطط والساعات](docs/ar/dev/10-plan-and-hours.md)،
+[النشر](docs/ar/dev/06-publishing.md).
 
 ## مقارنةً ببنائه بنفسك
 
@@ -112,7 +112,7 @@ claude mcp add astra-bot -- astra-bot mcp
 - أجهزة iPhone وiPad: أندرويد فقط.
 - نظاما macOS وLinux كحاسوب: برنامج Astra Qt مخصّص لنظام Windows.
 - الروبوتات التي تقرأ ذاكرة اللعبة أو تغيّرها، أو تتجاوز مكافحة الغشّ، أو تصوّب بدل اللاعب، أو تعوّض الارتداد.
-  هذه الروبوتات غير مقبولة: [القواعد](docs/en/dev/07-rules.md).
+  هذه الروبوتات غير مقبولة: [القواعد](docs/ar/dev/07-rules.md).
 - اختبار تطبيقك الخاصّ عبر عناصر واجهته: لذلك صُنع Appium وuiautomator2، أمّا Astra Qt فيعمل بالصورة.
 - مزرعة سحابية بلا حاسوب: الروبوت يعمل على حاسوب Windows متّصل بهاتف أو محاكٍ.
 
@@ -122,8 +122,8 @@ claude mcp add astra-bot -- astra-bot mcp
 
 | ماذا | أين |
 |---|---|
-| أوّل روبوت لك في 10 دقائق | [docs/en/dev/01-quickstart.md](docs/en/dev/01-quickstart.md) |
-| الدليل كاملًا | [docs/en/dev/](docs/en/dev/README.md) |
+| أوّل روبوت لك في 10 دقائق | [docs/ar/dev/01-quickstart.md](docs/ar/dev/01-quickstart.md) |
+| الدليل كاملًا | [docs/ar/dev/](docs/ar/dev/README.md) |
 | أمثلة روبوتات | [examples/](examples/) |
 | البروتوكول، لروبوت بلغة أخرى | [docs/en/PROTOCOL.md](docs/en/PROTOCOL.md) |
 | جسر إلى لعبتك الخاصّة | [docs/en/GAME_BRIDGE.md](docs/en/GAME_BRIDGE.md) |

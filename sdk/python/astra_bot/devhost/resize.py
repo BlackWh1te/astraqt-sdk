@@ -13,21 +13,28 @@ from typing import Any, Callable
 
 from .backends import HostError
 
-#: частые экраны, на которых стоит проверить бота (портретные размеры)
-COMMON = ("1440x3120", "1080x2400", "1080x2340", "720x1600", "1080x1920", "720x1280", "1600x2560")
+#: частые экраны, на которых стоит проверить бота (портретные размеры), и их обычная плотность
+COMMON = {"1440x3120": 600, "1080x2400": 450, "1080x2340": 450, "720x1600": 320, "1080x1920": 480, "720x1280": 320,
+          "1600x2560": 320, "1200x1920": 240}
+TABLET_DPI = 320
 FORBIDDEN = ("Телефон не разрешил изменить размер экрана. В «Параметрах разработчика» включите «Отключить мониторинг разрешений» "
              "(realme, OPPO, OnePlus) или «Отладка по USB (настройки безопасности)» (Xiaomi, Redmi, POCO) и переподключите телефон.")
 
 
 def parse_screen(text: str) -> tuple[int, int, int]:
-    """«1080x2400» или «1080x2400/420» -> (ширина, высота, dpi). Без dpi — как у обычных телефонов, 411 dp в ширину."""
+    """«1080x2400» или «1080x2400/420» -> (ширина, высота, dpi). Без dpi — как у настоящих устройств такого размера."""
     m = re.fullmatch(r"(\d{3,4})x(\d{3,4})(?:/(\d{2,3}))?", text.strip().lower())
     if not m:
-        raise ValueError(f"--screen {text!r}: нужно ШИРИНАxВЫСОТА или ШИРИНАxВЫСОТА/dpi, например {', '.join(COMMON[:3])}")
+        raise ValueError(f"--screen {text!r}: нужно ШИРИНАxВЫСОТА или ШИРИНАxВЫСОТА/dpi, например {', '.join(list(COMMON)[:3])}")
     w, h = int(m[1]), int(m[2])
     if min(w, h) < 320 or max(w, h) / min(w, h) > 3:
         raise ValueError(f"--screen {text!r}: стороны от 320 пикселей, длинная не больше трёх коротких")
-    return w, h, int(m[3]) if m[3] else round(min(w, h) * 160 / 411)
+    if m[3]:
+        return w, h, int(m[3])
+    short, long = sorted((w, h))
+    known = COMMON.get(f"{short}x{long}")
+    # Планшет — широкий и крупный: с телефонной плотностью Android показал бы на нём телефонную раскладку.
+    return w, h, known or (TABLET_DPI if long / short < 1.7 and short >= 1200 else round(short * 160 / 384))
 
 
 class ScreenOverride:

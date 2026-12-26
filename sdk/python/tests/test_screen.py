@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 
 from astra_bot import vision
+from astra_bot.checks import check
 from astra_bot.cli import main
 from astra_bot.devhost.backends import FakeBackend, HostError
 from astra_bot.devhost.resize import ScreenOverride, parse_screen
@@ -198,14 +199,14 @@ def test_auto_measures_the_scale_once_and_remembers_it(bot_dir: Path, match: flo
     assert phone.taps[-1] == pytest.approx(centre(size, LANDSCAPE, "start", match), abs=3)
     assert json.loads(store.read_text("utf-8"))["1280x800 com.game"] == pytest.approx(match, abs=0.12)
     again = screen_of(phone, LANDSCAPE, "auto", store=store, package="com.game")
-    again._tried = float("inf")                                          # измерять больше не нужно
+    again._again = float("inf")                                          # измерять больше не нужно
     assert again.find("t1560/fire.png", 0.9, anywhere=False) is not None
 
 
 def test_auto_does_not_search_again_and_again(bot_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     phone = Phone(np.zeros((800, 1280, 3), np.uint8))
     screen = screen_of(phone, LANDSCAPE, "auto")
-    screen.RETRY = 600.0
+    screen._pause = 600.0
     calls: list[float] = []
     real = vision.find_all
     monkeypatch.setattr(vision, "find_all", lambda *a, **k: calls.append(1) or real(*a, **k))
@@ -449,7 +450,76 @@ def test_a_phone_that_refuses_is_explained(tmp_path: Path, deny: str) -> None:
 
 def test_the_screen_argument() -> None:
     assert parse_screen("1080x2400/420") == (1080, 2400, 420)
-    assert parse_screen("1080x2400") == (1080, 2400, 420) and parse_screen("720x1600") == (720, 1600, 280)
+    assert parse_screen("1080x2400")[2] == 450 and parse_screen("720x1600")[2] == 320
+    assert parse_screen("1600x2560")[2] == 320 == parse_screen("1500x2000")[2], "планшет, а не огромный телефон"
+    assert parse_screen("1000x2200")[2] == 417
     for bad in ("1080", "100x200", "1080x9999", "axb"):
         with pytest.raises(ValueError, match="--screen"):
             parse_screen(bad)
+
+
+# ------------------------------------------------- found by the review
+def test_auto_is_quick_even_when_the_button_is_not_there(bot_dir: Path) -> None:
+    phone = Phone(np.random.default_rng(1).integers(0, 255, (2560, 1600, 3), np.uint8))
+    screen = screen_of(phone, PORTRAIT, "auto")
+    passes: list[int] = []
+    real = vision.find_all
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(vision, "find_all", lambda frame, *a, **k: passes.append(frame.width) or real(frame, *a, **k))
+        assert screen.find("t720/play.png") is None
+    assert len([w for w in passes if w > 700]) <= 3, "на полном кадре — только обычный поиск"
+    assert screen._pause > Screen.RETRY
+
+
+def test_numbers_without_a_base_size_warn_once(caplog: pytest.LogCaptureFixture) -> None:
+    screen = screen_of(Phone(np.zeros((1600, 720, 3), np.uint8)), (0, 0))
+    screen.tap(0.5, 0.5)
+    assert not caplog.records
+    screen.tap(10, 20)
+    screen.tap(30, 40)
+    assert len([r for r in caplog.records if "base_width" in r.getMessage()]) == 1
+
+
+def test_strict_check_reminds_of_the_base_size(tmp_path: Path) -> None:
+    code = BOT.format(extra="", body="self.screen.tap(1, 2)")
+    warned = lambda folder: [f for f in check(folder, strict=True)[1] if "self.screen" in f.message]
+    assert [f.severity for f in warned(write_bot(tmp_path / "a", code))] == ["warn"]
+    assert not warned(write_bot(tmp_path / "b", code, screen={"base_width": 720, "base_height": 1560}))
+
+
+def test_points_and_pieces_do_not_resize_the_whole_frame() -> None:
+    size = (1080, 2400)
+    frame = screen_of(Phone(game(size, PORTRAIT)), PORTRAIT).frame()
+    whole = screen_of(Phone(game(size, PORTRAIT)), PORTRAIT).frame()
+    assert whole.image.shape == (1600, 720, 3)
+    x, y, w, h = 500, 1420, 200, 140
+    piece = frame.crop((x, y, w, h))
+    assert frame._image is None and piece.size == (w, h) and piece.origin == (x, y)
+    assert float(np.abs(piece.image.astype(int) - whole.image[y:y + h, x:x + w]).mean()) < 4
+    for px, py in ((0, 0), (719, 1599), (360, 800), (600, 1500)):
+        assert frame.pixel(px, py) == pytest.approx(whole.pixel(px, py), abs=25)
+    assert frame._image is None
+    assert vision.find(piece, texture("play", 170, 110)) is not None
+
+
+def test_find_wants_the_whole_frame(bot_dir: Path) -> None:
+    phone = Phone(game((720, 1600), PORTRAIT))
+    with pytest.raises(ValueError, match="region"):
+        screen_of(phone, PORTRAIT).find("t720/play.png", frame=phone.shot.crop((0, 0, 300, 300)))
+
+
+def test_crop_warns_about_an_area_outside_the_screenshot(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    Frame(game(PORTRAIT, PORTRAIT)).save(tmp_path / "s.png")
+    assert main(["crop", str(tmp_path / "s.png"), "700", "1500", "340", "220", "-o", str(tmp_path / "t.png")]) == 0
+    assert "20x60" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("other", [["--demo"], ["--replay", "x"]])
+def test_screen_needs_a_real_phone(tmp_path: Path, other: list[str]) -> None:
+    with pytest.raises(SystemExit, match="--screen"):
+        main(["run", str(tmp_path), "--screen", "1080x2400", *other])
+
+
+def test_a_turned_base_size_is_noticed(tmp_path: Path) -> None:
+    _, problems, warnings = read_manifest(write_bot(tmp_path / "a", "", screen={"base_width": 720, "base_height": 1560, "orientation": "landscape"}))
+    assert problems == [] and any("orientation" in w for w in warnings)

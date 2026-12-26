@@ -82,7 +82,7 @@ claude mcp add astra-bot -- astra-bot mcp
 ```
 
 指南、协议和示例都在包里，助手用 `docs_read` 读取它们。
-工具：[04-tools.md](docs/en/dev/04-tools.md)。为助手写的页面：[AGENTS.md](AGENTS.md)。
+工具：[04-tools.md](docs/zh-CN/dev/04-tools.md)。为助手写的页面：[AGENTS.md](AGENTS.md)。
 
 ## 机器人如何到达玩家
 
@@ -92,8 +92,8 @@ claude mcp add astra-bot -- astra-bot mcp
 3. **目录。** 玩家一键安装，并自动获得更新。按带时长的套餐、按不带时长的套餐，
    或者对所有人免费：由你选择。
 
-详情：[测试机器人与认证机器人](docs/en/dev/05-test-and-verified.md)、[套餐与时长](docs/en/dev/10-plan-and-hours.md)、
-[发布](docs/en/dev/06-publishing.md)。
+详情：[测试机器人与认证机器人](docs/zh-CN/dev/05-test-and-verified.md)、[套餐与时长](docs/zh-CN/dev/10-plan-and-hours.md)、
+[发布](docs/zh-CN/dev/06-publishing.md)。
 
 ## 与自己拼装相比
 
@@ -112,7 +112,7 @@ claude mcp add astra-bot -- astra-bot mcp
 - iPhone 和 iPad：只支持 Android。
 - 把 macOS 或 Linux 当作 PC：Astra Qt 是 Windows 程序。
 - 读取或修改游戏内存、绕过反作弊、替玩家瞄准或压枪的机器人。这类机器人不会被接受：
-  [规则](docs/en/dev/07-rules.md)。
+  [规则](docs/zh-CN/dev/07-rules.md)。
 - 按界面元素测试自己的应用：那是 Appium 和 uiautomator2 的用途，Astra Qt 按画面工作。
 - 不用 PC 的云端农场：机器人要运行在接了手机或模拟器的 Windows PC 上。
 
@@ -122,8 +122,8 @@ claude mcp add astra-bot -- astra-bot mcp
 
 | 内容 | 位置 |
 |---|---|
-| 10 分钟写出你的第一个机器人 | [docs/en/dev/01-quickstart.md](docs/en/dev/01-quickstart.md) |
-| 完整指南 | [docs/en/dev/](docs/en/dev/README.md) |
+| 10 分钟写出你的第一个机器人 | [docs/zh-CN/dev/01-quickstart.md](docs/zh-CN/dev/01-quickstart.md) |
+| 完整指南 | [docs/zh-CN/dev/](docs/zh-CN/dev/README.md) |
 | 示例机器人 | [examples/](examples/) |
 | 协议，用于其他语言写的机器人 | [docs/en/PROTOCOL.md](docs/en/PROTOCOL.md) |
 | 接入你自己游戏的桥接 | [docs/en/GAME_BRIDGE.md](docs/en/GAME_BRIDGE.md) |

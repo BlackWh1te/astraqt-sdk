@@ -227,6 +227,9 @@ def _demo_backend(folder: str, args: argparse.Namespace):
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if getattr(args, "screen", None) and (getattr(args, "demo", False) or args.replay):
+        raise SystemExit("--screen меняет экран настоящего телефона: с --demo и --replay он не работает"
+                         + (", размер демо-экрана — --size" if getattr(args, "demo", False) else ""))
     if getattr(args, "demo", False):
         backend = _demo_backend(args.folder, args)
         return _run_host(_console_host(args.folder, backend, args))
@@ -308,6 +311,9 @@ def cmd_crop(args: argparse.Namespace) -> int:
         raise SystemExit(str(exc)) from exc
     if piece.width == 0 or piece.height == 0:
         raise SystemExit("пустая область: проверьте X Y W H")
+    if all(isinstance(v, int) for v in region) and (piece.width, piece.height) != region[2:]:
+        _out(f"Внимание: область выходит за край снимка {frame.width}x{frame.height}, вырезано {piece.width}x{piece.height} "
+             f"вместо {region[2]}x{region[3]}. Проверьте X Y W H.")
     out = Path(args.output or f"templates/{Path(args.image).stem}-{piece.width}x{piece.height}.png")
     piece.save(out)
     remember_place(out, frame.size, frame.rect(region), args.anchor)     # type: ignore[arg-type]

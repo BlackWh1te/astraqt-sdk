@@ -154,6 +154,10 @@ class Frame:
         self.ts = ts
         #: левый верхний угол этого кадра в пикселях полного кадра (у `crop` — угол вырезанной области)
         self.origin = (int(origin[0]), int(origin[1]))
+        #: размер полного кадра, из которого вырезан этот (у обычного кадра — None): по нему считают масштаб шаблонов
+        self.full_size: tuple[int, int] | None = None
+        #: готовый масштаб шаблонов, если он известен заранее (кадр `self.screen.frame()`)
+        self.template_scale: float | None = None
         self._gray: np.ndarray | None = None
 
     @property
@@ -221,8 +225,10 @@ class Frame:
     def crop(self, region: tuple[float, float, float, float]) -> "Frame":
         """Часть кадра. Координаты на нём свои, от угла области; `origin` и `to_full` помнят, где она была."""
         x, y, w, h = self.rect(region)
-        return Frame(self.image[y:y + h, x:x + w].copy(), self.seq, self.ts,
-                     origin=(self.origin[0] + x, self.origin[1] + y))
+        piece = Frame(self.image[y:y + h, x:x + w].copy(), self.seq, self.ts,
+                      origin=(self.origin[0] + x, self.origin[1] + y))
+        piece.full_size, piece.template_scale = self.full_size or self.size, self.template_scale
+        return piece
 
     def to_full(self, target: PointLike | float, y: float | None = None) -> Any:
         """Найденное на вырезанном кадре -> координаты полного кадра: `full.tap(piece.to_full(hit))`.
@@ -251,7 +257,12 @@ class Frame:
         k = max_side / side
         image = cv2.resize(self.image, (max(1, round(self.width * k)), max(1, round(self.height * k))),
                            interpolation=cv2.INTER_AREA)
-        return Frame(image, self.seq, self.ts)
+        small = Frame(image, self.seq, self.ts)
+        if self.full_size is not None:
+            small.full_size = max(1, round(self.full_size[0] * k)), max(1, round(self.full_size[1] * k))
+        if self.template_scale is not None:
+            small.template_scale = self.template_scale * k
+        return small
 
     def save(self, path: str | Path) -> Path:
         import cv2

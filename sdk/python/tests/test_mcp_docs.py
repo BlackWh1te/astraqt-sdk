@@ -5,6 +5,8 @@ import base64
 import importlib.util
 from pathlib import Path
 import re
+import subprocess
+import sys
 from typing import Any
 
 import pytest
@@ -293,6 +295,14 @@ def test_the_two_guides_link_to_each_other() -> None:
         line = path.read_text(encoding="utf-8").splitlines()[2]
         assert "English" in line or "Русский" in line, path
     assert broken_links(*root_readmes(), *guides) == []
+
+
+def test_the_translations_keep_up_with_the_english_guide() -> None:
+    script = REPO / "tools" / "check_i18n.py"
+    if not script.is_file() or not (REPO / "docs" / "es").is_dir():
+        pytest.skip("no translations next to the package")
+    done = subprocess.run([sys.executable, "-X", "utf8", str(script)], capture_output=True, encoding="utf-8", timeout=60)
+    assert done.returncode == 0, done.stdout
 
 
 # ----------------------------------------------------------- handshake

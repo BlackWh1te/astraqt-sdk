@@ -82,7 +82,7 @@ claude mcp add astra-bot -- astra-bot mcp
 ```
 
 गाइड, प्रोटोकॉल और उदाहरण पैकेज के अंदर हैं, असिस्टेंट उन्हें `docs_read` से पढ़ता है।
-टूल: [04-tools.md](docs/en/dev/04-tools.md)। असिस्टेंट के लिए लिखा गया पेज: [AGENTS.md](AGENTS.md)।
+टूल: [04-tools.md](docs/hi/dev/04-tools.md)। असिस्टेंट के लिए लिखा गया पेज: [AGENTS.md](AGENTS.md)।
 
 ## बॉट खिलाड़ियों तक कैसे पहुँचता है
 
@@ -92,8 +92,8 @@ claude mcp add astra-bot -- astra-bot mcp
 3. **कैटलॉग।** खिलाड़ी उसे एक बटन से इंस्टॉल करते हैं और अपडेट खुद पा जाते हैं। घंटों वाले प्लान पर, बिना घंटों वाले
    प्लान पर, या सबके लिए मुफ़्त: चुनाव आपका।
 
-विवरण: [टेस्ट और वेरिफ़ाइड बॉट](docs/en/dev/05-test-and-verified.md), [प्लान और घंटे](docs/en/dev/10-plan-and-hours.md),
-[प्रकाशन](docs/en/dev/06-publishing.md)।
+विवरण: [टेस्ट और वेरिफ़ाइड बॉट](docs/hi/dev/05-test-and-verified.md), [प्लान और घंटे](docs/hi/dev/10-plan-and-hours.md),
+[प्रकाशन](docs/hi/dev/06-publishing.md)।
 
 ## खुद सब कुछ जोड़ने के मुकाबले
 
@@ -112,7 +112,7 @@ claude mcp add astra-bot -- astra-bot mcp
 - iPhone और iPad: सिर्फ़ Android।
 - PC के तौर पर macOS और Linux: Astra Qt एक Windows प्रोग्राम है।
 - ऐसे बॉट जो गेम की मेमोरी पढ़ते या बदलते हैं, एंटी-चीट से बचते हैं, खिलाड़ी के बदले निशाना लगाते हैं या रिकॉइल की भरपाई
-  करते हैं। ऐसे बॉट स्वीकार नहीं किए जाते: [नियम](docs/en/dev/07-rules.md)।
+  करते हैं। ऐसे बॉट स्वीकार नहीं किए जाते: [नियम](docs/hi/dev/07-rules.md)।
 - अपने ऐप की उसके इंटरफ़ेस एलिमेंट से टेस्टिंग: इसके लिए Appium और uiautomator2 बने हैं, Astra Qt तस्वीर से काम करता है।
 - बिना PC के क्लाउड फ़ार्म: बॉट फ़ोन या एमुलेटर वाले Windows PC पर चलता है।
 
@@ -122,8 +122,8 @@ claude mcp add astra-bot -- astra-bot mcp
 
 | क्या | कहाँ |
 |---|---|
-| 10 मिनट में आपका पहला बॉट | [docs/en/dev/01-quickstart.md](docs/en/dev/01-quickstart.md) |
-| पूरी गाइड | [docs/en/dev/](docs/en/dev/README.md) |
+| 10 मिनट में आपका पहला बॉट | [docs/hi/dev/01-quickstart.md](docs/hi/dev/01-quickstart.md) |
+| पूरी गाइड | [docs/hi/dev/](docs/hi/dev/README.md) |
 | उदाहरण बॉट | [examples/](examples/) |
 | प्रोटोकॉल, दूसरी भाषा के बॉट के लिए | [docs/en/PROTOCOL.md](docs/en/PROTOCOL.md) |
 | अपने गेम में ब्रिज | [docs/en/GAME_BRIDGE.md](docs/en/GAME_BRIDGE.md) |

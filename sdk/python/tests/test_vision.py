@@ -158,13 +158,30 @@ def test_a_frame_of_another_shape_falls_back_to_the_long_side(tmp_path: Path) ->
     assert hit.y == pytest.approx(y // 2 + 75, abs=2)
 
 
-def test_the_template_cache_does_not_grow_for_ever(tmp_path: Path) -> None:
+def test_the_template_cache_does_not_grow_for_ever(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     vision._cache.clear()
-    for i in range(vision.CACHE_MAX + 5):
-        vision.load_template(save_png(tmp_path / f"t{i}.png", gradient_image(8, 8)[:, :] // 2 + i))
-    assert len(vision._cache) == vision.CACHE_MAX
-    assert f"t{vision.CACHE_MAX + 4}" in [t.name for t in vision._cache.values()], "последний шаблон остался"
-    assert "t0" not in [t.name for t in vision._cache.values()], "самый давний ушёл первым"
+    for i in range(200):                                    # бот с двумя сотнями кнопок читает каждую с диска один раз
+        vision.load_template(save_png(tmp_path / f"t{i}.png", gradient_image(8, 8)[:, :] // 2 + i % 100))
+    assert len(vision._cache) == 200
+    monkeypatch.setattr(vision, "CACHE_BYTES", 50 * 8 * 8 * 3)
+    vision.load_template(save_png(tmp_path / "last.png", gradient_image(8, 8)))
+    names = [t.name for t in vision._cache.values()]
+    assert len(names) == 50 and names[-1] == "last" and "t0" not in names, "самый давний уходит первым"
+
+
+def test_a_piece_of_a_frame_keeps_the_scale_of_the_screen(tmp_path: Path) -> None:
+    big = gradient_image(1600, 900)
+    x, y, w, h = paste_pattern(big, 400, 300, 64, 48, seed=23)
+    template = save_png(tmp_path / "piece.png", big[y:y + h, x:x + w].copy())
+    vision.configure(base_size=(1600, 900))
+    for size in ((1600, 900), (800, 450)):
+        frame = Frame(cv2.resize(big, size, interpolation=cv2.INTER_AREA))
+        k = size[0] / 1600
+        piece = frame.crop((round(340 * k), round(250 * k), round(200 * k), round(160 * k)))
+        for part in (piece, piece.crop((0, 0, round(190 * k), round(150 * k)))):          # и кусок куска
+            hit = vision.find(part, template, 0.8)
+            assert hit is not None, (size, part.size)
+            assert part.to_full(hit).center.x == pytest.approx((x + w / 2) * k, abs=2)
 
 
 def test_auto_scale_from_base_size(tmp_path: Path) -> None:

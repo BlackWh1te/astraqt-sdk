@@ -56,6 +56,10 @@ def _scan_python(rel: str, source: str, manifest: Manifest) -> list[Finding]:
         tree = ast.parse(source, filename=rel)
     except SyntaxError as exc:
         return [Finding("error", rel, exc.lineno or 0, f"синтаксическая ошибка: {exc.msg}")]
+    if manifest.base_width <= 0 and any(isinstance(n, ast.Attribute) and n.attr == "screen" and isinstance(n.value, ast.Name)
+                                        and n.value.id == "self" for n in ast.walk(tree)):
+        found.append(Finding("warn", rel, 0, "self.screen не знает размера вашего снимка: впишите в манифест "
+                                             "screen.base_width и screen.base_height, иначе координаты промахнутся на других экранах"))
     for node in ast.walk(tree):
         modules: list[str] = []
         if isinstance(node, ast.Import):

@@ -47,19 +47,19 @@ How to write them:
 
 ## 3. The application on the website
 
-The Astra website → "For developers" → "New bot" (you need an account). You can send the sources:
+Fill in the [application form](https://astraqt.tech/en/developers/submit) on the Astra Qt website (you need an account). You can send the sources:
 
-- as a link to a GitHub repository (public, or with access for `astra-review`), with a branch or a tag;
-- as a link to an archive in the cloud: Google Drive, Yandex Disk and others (access "by link");
-- by uploading the `.astrabot` or `.zip` file straight to the website.
+- as a link to a public GitHub repository, with a branch or a tag;
+- as a link to an archive in the cloud: Google Drive, Yandex Disk and others (access "by link"), for a private project too.
 
 In the application: the description for the catalogue, 2–5 screenshots, the terms (free or paid), a contact to reach you.
 
 ## 4. The review
 
 We download the sources into an isolated environment, run `astra-bot check --strict`, read the code, check how
-it works on devices and build the exe. The statuses of the application are visible on the website:
-`received → in review → changes needed → approved → published` (or `rejected`, with a reason).
+it works on devices and build the exe. The answer comes to the
+"Support" page of the website, and to Telegram if it is linked to your account: what to change, that the bot is approved,
+or why it was rejected.
 
 ## 5. Updates
 

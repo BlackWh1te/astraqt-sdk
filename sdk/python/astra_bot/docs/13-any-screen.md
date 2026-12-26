@@ -43,7 +43,7 @@ def loop(self):
 | `tap(x, y)`, `hold(x, y, ms=600)`, `swipe(от, до, ms=300)` | числа — пиксели своего снимка, `Match` и `Point` — уже найденное место |
 | `frame()` | кадр в пикселях своего снимка: 1080×2400 при базе 1440×3120 выглядит как 1440×3200 |
 | `region(x, y, w, h)`, `point(x, y)` | где эта область или точка на экране игрока, для `frame().crop(...)` |
-| `to_device(x, y)` | доли экрана для `self.device`, например `self.device.finger(0, self.screen.to_device(300, 2700))` |
+| `to_device(x, y)` | доли экрана для `self.device`, например `with self.device.finger(0, self.screen.to_device(300, 2700)):` |
 | `size` | размер экрана игрока в ваших пикселях |
 
 Найденное через `self.screen` нажимайте через `self.screen.tap`, найденное через `vision` на обычном кадре — через `self.device.tap`.

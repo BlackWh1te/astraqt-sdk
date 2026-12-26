@@ -10,7 +10,7 @@ Everything is an `astra-bot` command. Pick the device with `--device <serial>` w
 | `astra-bot record --seconds 30 --fps 2` | record frames into `recordings/<time>` |
 | `astra-bot replay recordings/<folder> <bot>` | run the bot against a recording, without a phone |
 | `astra-bot run <bot> [--mode m] [--set k=v] [-v]` | run it on the device |
-| `astra-bot run <bot> --screen 1080x2400` | run it (or `shot`) with a screen of another size on your phone; `astra-bot screen reset` puts the screen back after a break |
+| `astra-bot run <bot> --screen 1080x2400` | run it (or `shot`) with a screen of another size on your phone; `astra-bot screen reset` puts the screen back if the phone was disconnected |
 | `astra-bot screens <screenshots> <bot>` | which templates are found on screenshots from different phones ([screens](13-any-screen.md)) |
 | `astra-bot run <bot> --no-ticket` | check that the bot stops by itself without a licence |
 | `astra-bot bench` | the speed of screenshots |

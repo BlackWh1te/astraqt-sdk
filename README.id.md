@@ -82,7 +82,7 @@ claude mcp add astra-bot -- astra-bot mcp
 ```
 
 Panduan, protokol, dan contohnya ada di dalam paket, asisten membacanya dengan `docs_read`.
-Alat: [04-tools.md](docs/en/dev/04-tools.md). Halaman yang ditulis untuk asisten: [AGENTS.md](AGENTS.md).
+Alat: [04-tools.md](docs/id/dev/04-tools.md). Halaman yang ditulis untuk asisten: [AGENTS.md](AGENTS.md).
 
 ## Bagaimana bot sampai ke pemain
 
@@ -92,8 +92,8 @@ Alat: [04-tools.md](docs/en/dev/04-tools.md). Halaman yang ditulis untuk asisten
 3. **Katalog.** Pemain memasangnya dengan satu tombol dan mendapat pembaruan sendiri. Lewat paket dengan jam, lewat paket
    tanpa jam, atau gratis untuk semua orang: Anda yang memilih.
 
-Rincian: [bot uji dan bot terverifikasi](docs/en/dev/05-test-and-verified.md), [paket dan jam](docs/en/dev/10-plan-and-hours.md),
-[penerbitan](docs/en/dev/06-publishing.md).
+Rincian: [bot uji dan bot terverifikasi](docs/id/dev/05-test-and-verified.md), [paket dan jam](docs/id/dev/10-plan-and-hours.md),
+[penerbitan](docs/id/dev/06-publishing.md).
 
 ## Dibandingkan dengan merakitnya sendiri
 
@@ -112,7 +112,7 @@ Proyek-proyek ini bagus, dan sebagian mengerjakan bagiannya lebih baik. Bedanya 
 - iPhone dan iPad: hanya Android.
 - macOS dan Linux sebagai PC: Astra Qt adalah program Windows.
 - Bot yang membaca atau mengubah memori game, menembus anti-cheat, membidik menggantikan pemain, atau mengompensasi
-  recoil. Bot seperti itu tidak diterima: [aturan](docs/en/dev/07-rules.md).
+  recoil. Bot seperti itu tidak diterima: [aturan](docs/id/dev/07-rules.md).
 - Menguji aplikasi Anda sendiri lewat elemen antarmukanya: Appium dan uiautomator2 dibuat untuk itu, Astra Qt bekerja lewat gambar.
 - Farm di cloud tanpa PC: sebuah bot berjalan di PC Windows dengan ponsel atau emulator.
 
@@ -122,8 +122,8 @@ Otomatisasi bisa melanggar aturan game tertentu, dan game itu bisa memblokir aku
 
 | Apa | Di mana |
 |---|---|
-| Bot pertama Anda dalam 10 menit | [docs/en/dev/01-quickstart.md](docs/en/dev/01-quickstart.md) |
-| Panduan lengkap | [docs/en/dev/](docs/en/dev/README.md) |
+| Bot pertama Anda dalam 10 menit | [docs/id/dev/01-quickstart.md](docs/id/dev/01-quickstart.md) |
+| Panduan lengkap | [docs/id/dev/](docs/id/dev/README.md) |
 | Contoh bot | [examples/](examples/) |
 | Protokol, untuk bot dalam bahasa lain | [docs/en/PROTOCOL.md](docs/en/PROTOCOL.md) |
 | Jembatan ke game Anda sendiri | [docs/en/GAME_BRIDGE.md](docs/en/GAME_BRIDGE.md) |

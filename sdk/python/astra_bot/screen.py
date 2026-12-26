@@ -147,11 +147,11 @@ class ScreenFrame(Frame):
     `image` считается при первом обращении: поиску шаблонов (`self.screen.find`) увеличенная картинка не нужна.
     Координаты, найденные на этом кадре, нажимает `self.screen.tap`, а не `self.device.tap`.
     """
-    template_scale = 1.0
 
     def __init__(self, raw: Frame, k: float) -> None:
         self.raw, self.k = raw, k
         self.seq, self.ts, self.origin = raw.seq, raw.ts, (0, 0)
+        self.full_size, self.template_scale = None, 1.0
         self._gray = None
         self._size = max(1, round(raw.width / k)), max(1, round(raw.height / k))
         self._image: np.ndarray | None = None
@@ -175,10 +175,41 @@ class ScreenFrame(Frame):
     def height(self) -> int:
         return self._size[1]
 
+    def pixel(self, x: float, y: float) -> tuple[int, int, int]:
+        """(B, G, R) в точке: берётся с экрана игрока, ради одной точки весь кадр не пересчитывается."""
+        p = self.to_px(x, y)
+        return self.raw.pixel(float(min(max((p.x + 0.5) * self.k - 0.5, 0), self.raw.width - 1)) + 1e-9,
+                              float(min(max((p.y + 0.5) * self.k - 0.5, 0), self.raw.height - 1)) + 1e-9) \
+            if self._image is None else super().pixel(x, y)
+
+    def crop(self, region: Rect) -> Frame:
+        """Кусок в пикселях своего снимка: пересчитывается только он, а не весь кадр."""
+        if self._image is not None or self._size == self.raw.size:
+            return super().crop(region)
+        import cv2
+        x, y, w, h = self.rect(region)
+        if w <= 0 or h <= 0:
+            return super().crop(region)
+        # Целые пиксели экрана вокруг куска, потом точный сдвиг: иначе край уезжал бы на полпикселя.
+        x0, y0 = int(x * self.k), int(y * self.k)
+        x1, y1 = min(self.raw.width, math.ceil((x + w) * self.k)), min(self.raw.height, math.ceil((y + h) * self.k))
+        area = self.raw.image[y0:y1, x0:x1]
+        size = max(1, round(area.shape[1] / self.k)), max(1, round(area.shape[0] / self.k))
+        image = cv2.resize(area, size, interpolation=cv2.INTER_AREA if self.k > 1 else cv2.INTER_LINEAR)
+        dx, dy = min(max(0, x - round(x0 / self.k)), max(0, size[0] - w)), min(max(0, y - round(y0 / self.k)), max(0, size[1] - h))
+        image = image[dy:dy + h, dx:dx + w]
+        if image.shape[:2] != (h, w):
+            image = cv2.resize(image, (w, h), interpolation=cv2.INTER_LINEAR)
+        piece = Frame(image, self.seq, self.ts, origin=(x, y))
+        piece.full_size, piece.template_scale = self.size, 1.0
+        return piece
+
 
 # ------------------------------------------------------------------- screen
 class Screen:
-    RETRY = 2.0            # «auto»: не чаще раза в 2 с подбирать масштаб, пока шаблона нет на экране
+    RETRY = 2.0            # «auto»: пауза между подборами масштаба, пока шаблона нет; каждый раз вдвое дольше
+    RETRY_MAX = 60.0
+    MEASURE_SIDE = 480     # «auto»: масштаб подбирают на кадре, уменьшенном до такой короткой стороны
 
     def __init__(self, device: Any, base: tuple[int, int] = (0, 0), scale: str | float = "short", *,
                  sleep: Callable[[float], None] = time.sleep, store: Path | None = None, package: str = "") -> None:
@@ -187,9 +218,10 @@ class Screen:
         self.scale = scale
         self._sleep, self._store, self._package = sleep, store, package
         self._found: dict[str, float] | None = None                   # «auto»: размер экрана -> измеренный масштаб
-        self._tried = -1e9
+        self._again = -1e9                                            # «auto»: раньше этого времени не подбирать
+        self._pause = self.RETRY
         self._places: dict[Path, tuple[float, dict[str, Place]]] = {}
-        self._said_turned = False
+        self._said_turned = self._said_no_base = False
 
     # ------------------------------------------------------------- geometry
     def _key(self, size: tuple[int, int]) -> str:
@@ -234,7 +266,13 @@ class Screen:
         return w / k, h / k
 
     def _base(self) -> Size:
-        return self.base if min(self.base) > 0 else self.size
+        if min(self.base) > 0:
+            return self.base
+        if not self._said_no_base:
+            self._said_no_base = True
+            log.warning("self.screen: в манифесте нет screen.base_width и screen.base_height, размера вашего снимка. "
+                        "Координаты числами пойдут как пиксели экрана игрока и на других телефонах промахнутся")
+        return self.size
 
     def point(self, x: float, y: float, anchor: str | None = None) -> Point:
         """Точка своего снимка -> точка рабочего экрана. Без `anchor` — от ближайшего края, середина от центра."""
@@ -299,8 +337,10 @@ class Screen:
         `margin`, а не нашёл — на всём экране (`anywhere=False` — не смотреть).
         """
         raw = frame.raw if isinstance(frame, ScreenFrame) else frame if frame is not None else self.device.frame()
+        if raw.full_size is not None:
+            raise ValueError("self.screen.find ждёт полный кадр, а не вырезанный кусок: место задайте в region=")
         place = self.place(template)
-        base = place.base if place else self._base()
+        base = place.base if place else self.base if min(self.base) > 0 else self.size
         if self.scale == "auto":
             self._measure(raw, template, base, threshold, gray)
         k = self.factor(raw.size, base)
@@ -353,23 +393,33 @@ class Screen:
         if key in self._measured() or min(base) <= 0:
             return
         spread = abs(math.log(raw.width / base[0]) - math.log(raw.height / base[1]))
-        if spread < 0.01 or time.monotonic() - self._tried < self.RETRY:        # пропорции те же: выбирать не из чего
+        if spread < 0.01 or time.monotonic() < self._again:                     # пропорции те же: выбирать не из чего
             return
-        steps = max(1, math.ceil(spread / 0.02))
-        best, best_match = threshold, None
+        steps = min(24, max(1, math.ceil(spread / 0.02)))
+        # Перебор идёт на уменьшенном кадре (шаблон на нём не мельче 20 пикселей): полный кадр планшета занял бы секунды.
+        side = min(vision._as_template(template).size) * self.factor(raw.size, base)
+        less = min(1.0, max(self.MEASURE_SIDE / min(raw.size), 20 / max(side, 1.0)))
+        small = raw.scaled(max(1, round(max(raw.size) * less)))
+        less = small.width / raw.width
+        best, best_match = min(threshold, 0.8), None        # уменьшенная картинка похожа чуть меньше
         for i in range(steps + 1):
-            hits = vision.find_all(raw, template, best, scale=self.factor(raw.size, base, i / steps), gray=gray, max_results=1)
+            hits = vision.find_all(small, template, best, scale=self.factor(raw.size, base, i / steps) * less, gray=gray, max_results=1)
             if hits and hits[0].score >= best:
                 best, best_match = hits[0].score, i / steps
-        self._tried = time.monotonic()              # от конца: на слабом ПК сам перебор может идти дольше паузы
+        if best_match is not None and not vision.find_all(raw, template, threshold, scale=self.factor(raw.size, base, best_match),
+                                                          gray=gray, max_results=1):
+            best_match = None                               # на полном кадре не подтвердилось
         if best_match is None:
+            self._again = time.monotonic() + self._pause    # от конца перебора и всё реже: шаблона может не быть долго
+            self._pause = min(self._pause * 2, self.RETRY_MAX)
             return
+        self._pause = self.RETRY
         self._measured()[key] = best_match
         log.info("масштаб игры на экране %dx%d: %.3f (счёт %.2f)", raw.width, raw.height,
                  self.factor(raw.size, base, best_match), best)
         if self._store:
             try:
-                self._store.write_text(json.dumps(self._measured(), indent=1) + "\n", encoding="utf-8")
+                self._store.write_text(json.dumps(dict(self._measured()), indent=1) + "\n", encoding="utf-8")
             except OSError as exc:
                 log.debug("масштаб не сохранён: %s", exc)
 

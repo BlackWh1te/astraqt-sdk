@@ -22,8 +22,8 @@ import numpy as np
 from .frame import Frame, Match, Point
 
 Region = Union[tuple[float, float, float, float], None]
-#: сколько шаблонов держать в памяти (бот с сотней картинок не должен расти без конца)
-CACHE_MAX = 64
+#: сколько памяти отдать шаблонам: тысяча обычных кнопок помещается, а без конца память не растёт
+CACHE_BYTES = 64 * 1024 * 1024
 
 _base_size: tuple[int, int] = (0, 0)
 _root = Path(".")
@@ -97,8 +97,8 @@ def load_template(path: str | Path) -> Template:
     with _cache_lock:
         _cache[key] = template
         _cache.move_to_end(key)
-        while len(_cache) > CACHE_MAX:      # самый давний шаблон уходит первым
-            _cache.popitem(last=False)
+        while len(_cache) > 1 and sum(t.image.nbytes for t in _cache.values()) > CACHE_BYTES:
+            _cache.popitem(last=False)      # самый давний шаблон уходит первым
     return template
 
 
@@ -118,13 +118,17 @@ def auto_scale(frame: Frame) -> float:
     Масштаб идёт по КОРОТКОЙ стороне: размер интерфейса игра выбирает по высоте экрана, а не по его длине.
     Снимок 2400x1080 -> кадр 1920x1080 даёт 1.0, а 2560x1440 — 1.333. Портретные размеры считаются так же.
     """
-    known = getattr(frame, "template_scale", None)      # кадр self.screen.frame() уже в пикселях снимка
-    if known is not None:
-        return float(known)
+    if frame.template_scale is not None:                # кадр self.screen.frame() уже в пикселях снимка
+        return float(frame.template_scale)
     bw, bh = _base_size
     if bw <= 0 or bh <= 0:
         return 1.0
-    return min(frame.width, frame.height) / min(bw, bh)
+    return min(_whole(frame)) / min(bw, bh)
+
+
+def _whole(frame: Frame) -> tuple[int, int]:
+    """Размер экрана, с которого этот кадр: у вырезанного куска — не его собственный."""
+    return frame.full_size or frame.size
 
 
 def _long_scale(frame: Frame) -> float:
@@ -132,16 +136,17 @@ def _long_scale(frame: Frame) -> float:
     bw, bh = _base_size
     if bw <= 0 or bh <= 0:
         return 1.0
-    return max(frame.width, frame.height) / max(bw, bh)
+    return max(_whole(frame)) / max(bw, bh)
 
 
 def _other_aspect(frame: Frame) -> bool:
     """Отношение сторон кадра отличается от того, на котором вырезали шаблоны?"""
     bw, bh = _base_size
-    if bw <= 0 or bh <= 0 or frame.width <= 0 or frame.height <= 0:
+    size = _whole(frame)
+    if bw <= 0 or bh <= 0 or min(size) <= 0:
         return False
     base = max(bw, bh) / min(bw, bh)
-    now = max(frame.width, frame.height) / min(frame.width, frame.height)
+    now = max(size) / min(size)
     return abs(base - now) > 0.01
 
 
@@ -189,7 +194,7 @@ def find_all(frame: Frame, template: str | Path | Template | Frame | np.ndarray,
     t = _as_template(template)
     found = _find_scaled(frame, t, auto_scale(frame) if scale is None else scale, threshold, region, gray,
                          max_results)
-    if found or scale is not None or getattr(frame, "template_scale", None) is not None:
+    if found or scale is not None or frame.template_scale is not None:
         return found
     other = _long_scale(frame)
     if _other_aspect(frame) and abs(other - auto_scale(frame)) > 0.01:

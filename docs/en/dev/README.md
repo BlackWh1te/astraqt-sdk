@@ -44,7 +44,8 @@ passwords or your Astra tokens.
 |---|---|
 | SDK `astra_bot`, CLI `astra-bot`, running through ADB, recordings, MCP | yes |
 | The "Bots" page in Astra Qt (test and verified bots) | yes, Astra Qt 1.3.0 and newer; bot panels — 1.3.1 and newer; the workspace — 1.5.0 |
-| Applications on the website, the catalogue | together with the developer website |
+| The catalogue inside Astra Qt | yes, Astra Qt 1.4.2 and newer |
+| [Applications on the website](https://astraqt.tech/en/developers/submit) | yes |
 
 You can also develop and check a bot without Astra Qt, with `astra-bot run`: it behaves exactly like
 Astra Qt (same protocol, same test licence, same checks on taps).
